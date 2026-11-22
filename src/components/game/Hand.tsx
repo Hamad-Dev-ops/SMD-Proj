@@ -19,15 +19,29 @@ export interface HandProps {
  * The human's hand. Cards overlap more as the hand grows so it stays usable
  * on small screens; it scrolls horizontally when it still doesn't fit.
  */
+/** Minimum visible width of each overlapped card, so every card stays tappable. */
+export const MIN_EXPOSED_CARD_WIDTH = 36;
+
+/**
+ * Card width and overlap for a hand. Cards overlap just enough to fit the
+ * screen, but never so much that less than MIN_EXPOSED_CARD_WIDTH of a card
+ * shows; beyond that the hand scrolls horizontally instead.
+ */
+export function handLayout(
+  screenWidth: number,
+  count: number,
+): { cardWidth: number; overlap: number } {
+  const cardWidth = screenWidth < 380 ? 58 : 66;
+  const available = screenWidth - spacing.lg * 2;
+  const natural = count * (cardWidth + 4);
+  if (natural <= available || count < 2) return { cardWidth, overlap: -4 };
+  const needed = (natural - available) / (count - 1);
+  return { cardWidth, overlap: Math.min(cardWidth - MIN_EXPOSED_CARD_WIDTH, needed) };
+}
+
 function HandImpl({ cards, playableIds, selectedId, interactive, onSelect }: HandProps) {
   const { width } = useWindowDimensions();
-  const cardWidth = width < 380 ? 58 : 66;
-  const available = width - spacing.lg * 2;
-  const natural = cards.length * (cardWidth + 4);
-  const overlap =
-    natural > available
-      ? Math.min(cardWidth * 0.55, (natural - available) / Math.max(1, cards.length - 1))
-      : -4;
+  const { cardWidth, overlap } = handLayout(width, cards.length);
 
   return (
     <ScrollView
