@@ -1,0 +1,94 @@
+# 502 Card Battle — Testing Strategy
+
+> Phase 0 plan, updated in Phase 1. The tooling is now installed: Jest 30, `jest-expo` 58, and React Native Testing Library 14. Tests live in `tests/**/*.test.ts(x)`. **RNTL 14 is async**, so use `await render(...)` and `await fireEvent.press(...)`. Navigation tests use `renderRouter`/`testRouter` from `expo-router/testing-library`, mounting the real screens under the real root layout.
+
+## 1. Approach
+
+- **Engine first, test-driven.** The engine is pure TypeScript, so most tests are fast unit tests that need no React Native runtime.
+- **Deterministic fixtures.** The engine takes a seed, and tests can build a `GameState` directly with "stacked" hands, piles and pending effects using a `makeState({...})` helper.
+- **Invariant checks.** `assertInvariants(state)` runs after **every** action in every engine test. It checks for 52 cards, unique ids and one location per card.
+- **Traceability.** Each test names the rule it covers, e.g. `it('R-10: 2 on 2 stacks to 4')`.
+
+## 2. How tests are run
+
+```powershell
+npm test                 # jest (jest-expo preset), all suites
+npm run test:watch       # during development
+npm run test:coverage    # coverage report (target ≥90% for src/engine and src/bots)
+npm run typecheck        # tsc --noEmit
+npm run lint             # expo lint
+npm run check            # all three
+```
+
+**Phase 1 suites:** `navigation.test.tsx` (every route opens, plus the main flows), `components/Button.test.tsx`, `screens/setup.test.tsx` (FR-02 opponent limits), and `theme.test.ts` (WCAG AA contrast for every text/background token pair).
+
+Manual device testing on Android uses Expo Go or a dev build, with a checklist (§8).
+
+## 3. Engine test suites
+
+| Suite | Critical cases |
+|---|---|
+| **Deck integrity** | 52 unique cards. 13 per suit. No jokers. Point table matches R-17 for every card (7♥ = 100, A♠ = 100, A♥/A♦/A♣ = 20, 2/8/J = 30, 10/Q/K = 10, others = 5). Shuffle is deterministic for the same seed and different for different seeds. Shuffle is a permutation. |
+| **Game setup** | Rejects < 2 or > 6 players. Deals 7 cards each. Draw pile = 52 − 7n − 1. Starting card is never a 2/J/A/7♥ (property test over 1,000 seeds). A rejected starting card goes to the bottom. A starting 8 has no effect (D-04). First-round starter is the human (D-15). |
+| **Normal moves** | Suit match. Rank match. Mismatch rejected. Playing out of turn rejected. Playing a card not in hand rejected. Draw takes exactly 1 card and ends the turn. Drawing allowed with a playable card in hand. A drawn card can't be played in the same turn (the turn has already passed). |
+| **Jack** | Playable on anything (no penalty). A non-final Jack requires `chosenSuit`. Next player must match the chosen suit, a Jack or the 7♥. A rank-only match on a Jack is rejected. The suit persists after a draw (D-03). The suit clears when a non-Jack card is played. Jack on Jack. Jack rejected on a pending penalty or skip. |
+| **7 of Hearts** | Playable on any card and under an active Jack suit. Ends the round immediately. The player wins the round and scores their remaining hand. The player is protected from elimination even at ≥ 502. Rejected while a penalty is pending (D-01). |
+| **2 penalty** | Next player targeted with amount 2. 2 on 2 gives 4, then 6, then 8, any suit. Accept draws the full amount and ends the turn. Ace rejected as an answer. Jack and 7♥ rejected. Normal cards rejected. Drawing a single card is rejected (you must accept). |
+| **Ace of Spades** | 5-card penalty. A♥/A♦/A♣ pass it, still 5 (never 10). Pass chains through several players. A 2 is rejected as an answer. Other Aces have no effect when played normally. |
+| **8 skip** | Next player gets a skip effect. Accept means no draw and the turn passes on. An 8 counter moves the skip to the following player. Chains of 3 or 4. In 2-player games, the person who played the 8 plays again. Eliminated players are not counted in the skip. |
+| **Final cards** | Final 2 → next player draws 2 (or the stacked total) with no answer, then the round ends (R-16a, D-07). Final A♠ → 5. Final passing Ace → 5 (D-08). Final Jack → no suit needed, round ends (D-05). Final 8 → round ends (D-06). Penalty-drawn cards are counted in that player's score. |
+| **Draw-pile exhaustion** | A reshuffle keeps the top discard and conserves all 52 cards. A reshuffle partway through a penalty (e.g. draw 6 with 2 left). Both piles exhausted → partial draw and the rest forgiven. Normal draw impossible → pass. All players passing → blocked round (D-16). |
+| **Scoring** | `handValue` on fixtures (A♠ + J♦ + 4♣ = 135, matching the [R] example). Going out = 0. 7♥ winner scores their hand. Totals accumulate across rounds. Totals equal the sum of `rounds[]`. |
+| **Elimination** | 501 survives. 502 is eliminated. 600 is eliminated. Several eliminated at once. The round winner at ≥ 502 survives (D-13) and is eliminated next round if still ≥ 502 and not the winner again. Eliminated players are not dealt in. |
+| **Victory and ties** | One player left → winner. Protected winner is the sole survivor → winner (D-13). Fallback tie-break by lowest total. Tied lowest → joint winners (D-12). |
+| **Round transition** | Starter = fewest round points. Tie → round winner, else turn order (D-14). After a 7♥ win where another player scored fewer, that player starts. Full 52-card redeal. `roundNumber` increments. Pending effect and active suit are reset. |
+| **Immutability** | `applyAction` never mutates the input (state frozen in tests). A rejected action returns the identical state. |
+
+## 4. Bot tests
+
+- **Legality property test:** for 500 random seeds, bot-vs-bot games of 2–6 players run to `gameOver`. Every bot action is accepted by `applyAction`. Invariants hold throughout. No game exceeds a step cap (e.g. 20,000 actions), so it can't loop forever.
+- **Policy unit tests:**
+  - Counters a 2 when holding a 2.
+  - Passes an A♠ penalty with another Ace.
+  - Counters a skip with an 8.
+  - Plays its last card.
+  - Plays the 7♥ when legal (Normal).
+  - Prefers an attack card when the next player has ≤ 2 cards.
+  - Keeps a Jack when another legal card exists.
+  - Picks the majority suit for a Jack.
+  - Draws only when no card is playable.
+- Bots never read other players' hands. A test checks that the decision is unchanged when opponents' hands are randomised.
+
+## 5. Replay tests
+
+- "Play again" makes a new game with the same players, all totals at 0, round 1 and a new seed.
+- "Restart" in the middle of a game discards the state and starts fresh.
+- The same seed with the same action sequence gives an identical final state (determinism).
+
+## 6. UI interaction tests (React Native Testing Library)
+
+- Setup: the stepper limits are 1–5 opponents, and Start navigates to the game.
+- Hand: legal cards expose `accessibilityState={{disabled:false}}` and illegal cards are disabled. Tapping a legal card dispatches PLAY_CARD.
+- Jack: tapping opens the suit picker. Choosing a suit dispatches the play with that suit. Cancel leaves the hand unchanged.
+- The pending-penalty banner shows the amount. The Accept button replaces Draw.
+- Round results render points and eliminations. Next round starts round + 1.
+- The settings toggle persists (AsyncStorage is mocked).
+- The history list renders saved games. The empty state renders.
+- Accessibility labels exist on cards and controls.
+
+## 7. Persistence and Firebase tests
+
+- `storage.ts`: save/load/clear history, corrupt JSON → empty list plus an error log (AsyncStorage mocked).
+- Firebase repository: the Firebase SDK is mocked. Covers the success path, a network error giving a typed error, local write before cloud, and the retry queue marking items synced.
+- Security rules: optionally tested with the Firebase Emulator and `@firebase/rules-unit-testing`. Owner can read and create. Others are denied. Update is denied. The emulator needs Java, which is available.
+
+## 8. Manual Android checklist (each milestone)
+
+Small (360 dp) and large phones. 2- and 6-player tables. A long hand (15+ cards). Rotate or keep portrait lock. Reduce-motion on. Airplane mode (full game plus history). App kill and relaunch (history and settings persist). TalkBack reads cards.
+
+## 9. Acceptance criteria
+
+1. All engine, bot, storage and component suites pass. `tsc --noEmit` and lint are clean.
+2. Every R-xx rule and every approved D-xx decision maps to at least one test.
+3. The 500-game simulation passes with zero illegal actions and zero invariant violations.
+4. Engine and bot coverage is ≥ 90% lines.

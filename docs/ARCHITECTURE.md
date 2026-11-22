@@ -1,0 +1,283 @@
+# 502 Card Battle — Proposed Architecture
+
+> Phase 0 proposal, **updated in Phase 1** with the actual SDK and structure. §1.1 and §2 reflect what is now installed.
+
+## 1.1 Installed foundation (Phase 1, Expo SDK 58)
+
+| Package | Version | Role |
+|---|---|---|
+| expo | ~58.0.26 | SDK |
+| react / react-dom / react-native | 19.3.0 / 19.3.0 / 0.88.1 | Runtime (`react-dom` is required by expo-router's peer dependencies) |
+| expo-router | ~58.0.32 | Navigation (typed routes enabled) |
+| expo-constants, expo-linking | ~58.0.16 / ~58.0.17 | Required by expo-router |
+| expo-splash-screen, expo-status-bar, expo-system-ui | ~58.0.x | Splash, status bar, root background |
+| react-native-screens, react-native-safe-area-context | ~4.30.1 / ~5.11.1 | Native stack, safe areas |
+| react-native-reanimated + react-native-worklets | 4.7.1 / 0.13.0 | Animations (used from Phase 7) |
+| **dev:** typescript, @types/react | ~6.0.3 / ~19.3.0 | |
+| **dev:** jest, jest-expo, @types/jest | ~30.5.2 / ~58.0.15 / 30.0.0 | Tests |
+| **dev:** @testing-library/react-native | ^14.1.0 | Component and navigation tests (async API) |
+| **dev:** eslint, eslint-config-expo, prettier, eslint-config-prettier, eslint-plugin-prettier | ^9.39 / ~58.0.4 / ^3.10 / … | Lint and format |
+
+**Removed from the default template:** `@expo/ui`, `expo-device`, `expo-font`, `expo-glass-effect`, `expo-image`, `expo-symbols`, `expo-web-browser`, `react-native-web`, `react-native-gesture-handler`, and the tabs demo. None are needed yet. Gesture Handler stays deferred (§1), and `expo-font` can return if a custom font is approved.
+
+## 1. Technology choices
+
+| Dependency | What it does | Why we need it | Expo support | Extra native config? | Status |
+|---|---|---|---|---|---|
+| **expo** (latest stable SDK) | Managed React Native toolchain | Required by the brief | — | No | **Necessary** |
+| **typescript** | Static typing | Required by the brief. Catches rule and engine bugs | Built into Expo templates | No | **Necessary** |
+| **expo-router** | File-based navigation on top of React Navigation | 8–9 screens. Typed routes. It's the Expo default | First-party | No (template sets it up) | **Necessary** (alternative: plain React Navigation) |
+| **react-native-safe-area-context**, **react-native-screens** | Safe areas and native screen containers | Required by expo-router | Included in Expo Go | No | **Necessary** (transitive) |
+| **react-native-reanimated** | UI-thread animations | Smooth deal/play/draw animations (FR, NFR-05) | Included in Expo Go. Recent major versions require the New Architecture and `react-native-worklets`. The template handles this | Babel/worklets plugin, configured by the template | **Necessary for polish**, though core gameplay doesn't need it |
+| **react-native-gesture-handler** | Native gestures | Only for drag-to-play. Tap-to-play doesn't need it | Included in Expo Go | Root `GestureHandlerRootView` | **Optional / deferred** |
+| **@react-native-async-storage/async-storage** | Key-value persistence | Settings and local game history (FR-17, FR-19). Also Firebase Auth persistence | Included in Expo Go | No | **Necessary** |
+| **expo-haptics** | Vibration feedback | Nicer feel for play and errors | First-party | No | Optional |
+| **expo-font** / one Google font | Custom typography | Premium look (title font) | First-party | No | Optional |
+| **firebase** (JS SDK, modular v10+/v11+) | Firestore and Auth | Bonus cloud history (FR-22) | Works in Expo Go. Pure JS | No native config (unlike `@react-native-firebase`) | **Bonus only** |
+| **jest-expo** + **jest** | Test runner with an Expo preset | Engine, bot and component tests | Official Expo testing preset | No | **Necessary** (dev) |
+| **@testing-library/react-native** | Component tests | UI interaction tests (TESTING.md §6) | Compatible | No | **Necessary** (dev) |
+| **@types/jest** | Typings | TS tests | — | No | Necessary (dev) |
+
+**Deliberately not used**
+- **Redux/Zustand**: game state is one reducer over a pure engine. `useReducer` + Context is enough.
+- **Lodash**: there's no real need.
+- **UUID libraries**: ids come from the seeded RNG or `Date.now()` + counter, or from `expo-crypto` if needed.
+- **`@react-native-firebase`**: requires a dev build or native config. The JS SDK is enough for Firestore and anonymous auth.
+- **UI kits** (Paper, NativeBase): we build custom themed components, which gives a distinctive look with fewer dependencies.
+
+**State management justification.** All game transitions go through `engine.applyAction(state, action) → Result`, which is pure and deterministic. A React `GameContext` holds the state via `useReducer` and exposes `dispatch`. Bot turns run in an effect that schedules `dispatch(botChooseAction(state))` after a delay. Settings live in a separate small `SettingsContext`. This gives a single source of truth, trivial testing (no React needed for the engine), and no extra library.
+
+## 2. Directory structure
+
+```
+502-card-battle/
+├── app/                        # expo-router routes (screens only — thin)
+│   ├── _layout.tsx             # Root native stack + theme header options
+│   ├── index.tsx               # Home
+│   ├── setup.tsx               # Game setup
+│   ├── game.tsx                # Main table
+│   ├── suit-select.tsx         # Suit picker (transparent modal route)  ← Phase 1 change
+│   ├── round-results.tsx       # Round results
+│   ├── final-results.tsx       # Final results
+│   ├── history/
+│   │   ├── index.tsx           # History list
+│   │   └── [id].tsx            # Game detail (added with history, Phase 6)
+│   ├── rules.tsx
+│   └── settings.tsx
+├── src/
+│   ├── engine/                 # PURE TypeScript — no React imports
+│   │   ├── types.ts            # Card, Suit, Rank, Player, GameState, Action…
+│   │   ├── cards.ts            # deck creation, card ids, point values, labels
+│   │   ├── random.ts           # seeded PRNG + Fisher–Yates shuffle
+│   │   ├── deck.ts             # deal, starting card, draw w/ reshuffle
+│   │   ├── rules.ts            # getLegalActions / isLegal (single source of truth)
+│   │   ├── turns.ts            # nextActiveSeat, skip resolution
+│   │   ├── scoring.ts          # hand value, round result, elimination, winner
+│   │   ├── engine.ts           # createGame, startRound, applyAction (reducer)
+│   │   ├── invariants.ts       # 52-card conservation, no duplicates
+│   │   └── index.ts            # public API
+│   ├── bots/
+│   │   └── bot.ts              # chooseAction(state, playerId, difficulty)
+│   ├── state/
+│   │   ├── GameContext.tsx     # useReducer over engine + bot scheduler
+│   │   └── SettingsContext.tsx
+│   ├── services/
+│   │   ├── storage.ts          # AsyncStorage: settings + local history
+│   │   └── firebase/           # (bonus) config.ts, auth.ts, historyRepo.ts
+│   ├── components/
+│   │   ├── cards/              # CardBack, CardSlot (Phase 1); PlayingCard, Hand, piles later
+│   │   ├── table/              # PlayerSeat, PendingEffectBanner, ActiveSuitBadge, TurnIndicator
+│   │   └── ui/                 # AppText, Button, Panel, Screen (Phase 1); ConfirmDialog, Toast later
+│   ├── theme/                  # colors.ts + index.ts (spacing, radius, typography, shadow)
+│   └── content/rulesText.ts    # original-wording rules for the Rules screen
+├── tests/                      # all Jest tests, mirroring src/ (← Phase 1: was __tests__/)
+│   ├── navigation.test.tsx  theme.test.ts  components/  screens/  (engine/ bots/ services/ later)
+├── assets/                     # icon, splash, fonts, (optional) sounds
+├── docs/                       # planning & academic documentation
+├── CLAUDE.md
+├── app.json / tsconfig.json / package.json / jest config
+```
+
+**Phase 1 structural decisions**
+- **Root `app/`, not the SDK 58 template's `src/app/`.** This matches this document and the course brief, and Expo Router still supports root `app/`. Routes stay visibly separate from `src/` domain code.
+- **The suit picker is its own route** (`suit-select`, a transparent modal) rather than a component inside `game.tsx`. The Phase 1 brief lists it as a navigable screen. In Phase 4 it can return the chosen suit through the game context.
+- **Tests live in a root `tests/` folder.** The brief asked for this, and Expo's docs forbid tests inside `app/`.
+- **No `src/types/`, `src/utils/` or `src/context/` folders.** Domain types live with the engine (`src/engine/types.ts`), state goes in `src/state/` as documented, and nothing generic needs `utils/` yet. Folders are created when their first real file arrives, because git doesn't track empty folders.
+
+**Responsibilities**
+- `app/`: routing and screen composition only. Screens read context and render components. They contain no game logic.
+- `src/engine/`: the entire rule set. It's deterministic given a seed, and can be tested and run on its own (e.g. bot-vs-bot simulations in Jest).
+- `src/bots/`: decision policy only. It calls `rules.getLegalActions` and never builds state.
+- `src/state/`: the bridge between the engine and React. It also schedules bot turns and saves finished games.
+- `src/services/`: I/O (AsyncStorage, Firebase). Every call is wrapped in try/catch and returns a typed result.
+- `src/components/`: presentational, themed and accessible pieces.
+
+## 3. Engine data model (conceptual)
+
+```ts
+type Suit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
+type Rank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+
+interface Card { id: string; suit: Suit; rank: Rank }   // id e.g. "7H", "10S", "AS" — unique per deck
+
+interface Player {
+  id: string; name: string; isHuman: boolean; seat: number;
+  hand: Card[];
+  totalScore: number;
+  eliminated: boolean; eliminatedInRound?: number;
+  botDifficulty?: 'easy' | 'normal';
+}
+
+type PendingEffect =
+  | { kind: 'draw2'; amount: number; targetId: string }       // amount 2,4,6,8
+  | { kind: 'aceOfSpades'; amount: 5; targetId: string }
+  | { kind: 'skip'; targetId: string };
+
+type GameStatus = 'roundInProgress' | 'roundOver' | 'gameOver';
+
+type Action =
+  | { type: 'PLAY_CARD'; playerId: string; cardId: string; chosenSuit?: Suit }  // chosenSuit required for a non-final Jack
+  | { type: 'DRAW_CARD'; playerId: string }          // only when no pendingEffect
+  | { type: 'ACCEPT_PENALTY'; playerId: string }     // draw N / lose turn
+  | { type: 'START_NEXT_ROUND' };
+
+interface GameState {
+  id: string; seed: number; rngState: number;
+  status: GameStatus;
+  roundNumber: number;
+  players: Player[];               // fixed seat order
+  currentPlayerId: string;
+  drawPile: Card[];                // top = last element
+  discardPile: Card[];
+  activeSuit: Suit | null;         // set by a Jack (D-03)
+  pendingEffect: PendingEffect | null;
+  roundStarterId: string;
+  consecutivePasses: number;       // D-16 deadlock safeguard
+  rounds: RoundResult[];
+  log: GameEvent[];                // for UI messages/animations (bounded)
+}
+
+interface RoundResult {
+  roundNumber: number;
+  winnerId: string;
+  endReason: 'emptiedHand' | 'sevenOfHearts' | 'blocked';
+  scores: { playerId: string; cards: Card[]; points: number; totalAfter: number }[];
+  eliminatedIds: string[];
+}
+
+interface GameHistory {           // persisted record
+  id: string; startedAt: string; finishedAt: string;
+  playerCount: number;
+  players: { name: string; isHuman: boolean; finalScore: number; placement: number }[];
+  winnerNames: string[];          // array → supports joint winners (D-12)
+  humanWon: boolean;
+  roundsPlayed: number;
+  rounds: { roundNumber: number; winnerName: string; endReason: string; points: Record<string, number> }[];
+  appVersion: string;
+}
+
+type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleViolation };
+```
+
+## 4. Engine responsibility split
+
+| Responsibility | Module | Notes |
+|---|---|---|
+| Deck generation | `cards.ts` | 4 × 13 cards with unique ids. `cardPoints(card)` implements R-17. |
+| Shuffling | `random.ts` | A seeded PRNG (e.g. mulberry32) with Fisher–Yates. The RNG state is stored in `GameState`, so replays are reproducible. |
+| Dealing and starting card | `deck.ts` | Deals 7 to each active player. Moves a special starting card to the bottom and repeats (R-05). Termination is guaranteed because 39 neutral cards exist. |
+| Draw with reshuffle | `deck.ts` | `drawCards(state, n)` reshuffles the discard pile minus its top card when needed (R-24, D-16, D-17). |
+| Move validation | `rules.ts` | `getLegalActions(state, playerId)` is the **only** place legality is defined. The UI highlighting, the bot and `applyAction` all call it. |
+| Special-card resolution | `engine.ts` | A `resolvePlay` switch on card type, following the GAME_RULES §5 pseudocode. |
+| Pending effects | `engine.ts` + `rules.ts` | `pendingEffect` restricts legal actions. `ACCEPT_PENALTY` resolves it. |
+| Turn advancement | `turns.ts` | `nextActiveSeat(players, fromId)` skips eliminated players. A skip is a `pendingEffect` targeting the next player, so the 8 counter fits naturally. |
+| Round completion | `engine.ts` | Triggered by an empty hand or the 7♥. Applies the final-card penalty (R-16a/D-07/D-08) first. |
+| Scoring | `scoring.ts` | `handValue(cards)`. `scoreRound(state)` produces a `RoundResult`. |
+| Elimination | `scoring.ts` | `≥ 502`, except the round winner (D-13). |
+| Game victory | `scoring.ts` | ≤ 1 remaining → `gameOver`. Tie-break per R-20/D-12. |
+| Next-round setup | `engine.ts` | Picks the starter per R-22/D-14, then gathers all 52 cards, reshuffles and deals. |
+| Bot decisions | `bots/bot.ts` | Pure function of `(state, playerId)`. See §6. |
+
+### 4.1 How correctness is protected
+- **Illegal moves.** `applyAction` first checks `currentPlayerId === action.playerId`. It then checks that the action is a member of `getLegalActions`. Otherwise it returns `{ ok: false, error }` and leaves the state unchanged.
+- **Duplicate or lost cards.** Cards move only through helper functions (`moveCard`, `drawCards`, `collectAll`). `assertInvariants(state)` checks that there are exactly 52 cards in total, all ids are unique, and every card is in exactly one location. It runs after every action in tests and in `__DEV__`.
+- **Score errors.** Points come from a single lookup table. `scoreRound` is tested against hand-computed fixtures, and totals are recomputed from `rounds[]` as a cross-check.
+- **Immutability.** The engine returns new state objects and never mutates its input. This is enforced by `Readonly` types and by `Object.freeze` in tests.
+
+## 5. Data flow
+
+```
+User tap ─► Screen ─► GameContext.dispatch(action)
+                         │
+                         ▼
+               engine.applyAction(state, action) ──► {ok:false} → toast "Can't play that"
+                         │ok
+                         ▼
+                   new GameState ──► components re-render (memoised Hand / Seat)
+                         │
+         ┌───────────────┼────────────────────────────┐
+         ▼               ▼                            ▼
+ current player is bot?  status === 'roundOver'     status === 'gameOver'
+  → setTimeout(delay)    → navigate round-results    → build GameHistory
+  → bot.chooseAction     → START_NEXT_ROUND           → storage.saveLocal()
+  → dispatch                                          → (bonus) firebase.sync()
+```
+
+## 6. Bot design (rule-based)
+
+The bot uses `getLegalActions(state, botId)`. This is the same function the human uses, so the bot can't produce an illegal move.
+
+1. **A penalty is pending.**
+   - 2-stack: play a 2 if one is held, since that passes the penalty and sheds 30 points. Otherwise accept.
+   - A♠ penalty: play a non-spade Ace if one is held. Otherwise accept.
+   - Skip: play an 8 if one is held. Otherwise accept.
+   - *Easy* bots counter with only 60% probability.
+2. **Winning moves first.** If one card is left and it's legal, play it. If the 7♥ is legal, play it. The *Normal* bot always does, since it ends the round as winner. *Easy* does so with 50% probability, unless the bot's hand value exceeds 60.
+3. **Attack when an opponent is close to going out.** If the next player has ≤ 2 cards, prefer, in order, a 2, the A♠, then an 8.
+4. **Normal cards.** Among legal non-wild cards, score each by `points(card) × 1.0 + sameSuitCountInHand × 3`. Play the highest score. This sheds expensive cards and keeps suit flexibility.
+5. **Jack, kept as the wild fallback.** Play a Jack only if no non-wild legal card exists, or if it's the last card. For the suit, pick the suit with the most cards left in hand. Break ties by higher point total.
+6. **Draw.** Draw only when the only legal action is drawing.
+7. **Safety net.** The state layer calls `applyAction` with the bot's choice. If that is somehow rejected, it logs the error in dev and dispatches the first legal action, so the game can never stall.
+
+There's no machine learning and no external API. Randomness for Easy bots comes from the seeded RNG, so it stays reproducible.
+
+## 7. Firebase bonus (planned, not configured)
+
+- **Auth.** Anonymous sign-in via `signInAnonymously`, persisted with `initializeAuth` + `getReactNativePersistence(AsyncStorage)`. There's no login UI.
+- **Collection.** `users/{uid}/games/{gameId}` holds one document per finished game, shaped like `GameHistory` plus `createdAt: serverTimestamp()` and `schemaVersion: 1`.
+- **Writes.** One `setDoc` when a game ends, with idempotent ids (the local game id). Local history is written first and is the source of truth. Unsynced records carry `synced: false` and are retried on app start or when history opens.
+- **Reads.** `query(orderBy('finishedAt','desc'), limit(20))` with pagination via `startAfter`.
+- **Security rules (sketch).**
+  ```
+  match /users/{uid}/games/{gameId} {
+    allow read, delete: if request.auth != null && request.auth.uid == uid;
+    allow create: if request.auth != null && request.auth.uid == uid
+                  && request.resource.data.keys().hasAll(['finishedAt','players','winnerNames','roundsPlayed'])
+                  && request.resource.data.playerCount >= 2 && request.resource.data.playerCount <= 6;
+    allow update: if false;
+  }
+  ```
+- **Loading and errors.** History shows a skeleton while loading, then the cloud list or a "Showing local history — cloud unavailable" banner. Errors map to friendly messages and are never fatal.
+- **Offline.** In React Native the JS SDK's Firestore cache is memory-only, since IndexedDB isn't available. So offline support comes from local AsyncStorage history plus a retry queue, not Firestore persistence.
+- **Isolation.** Gameplay never imports `services/firebase`. Only the history screen and the end-of-game save hook do. If Firebase config is missing, the feature hides itself.
+
+## 8. UI/UX plan
+
+**Visual identity: "Midnight Felt & Gold"** (original)
+- Table: deep forest-green felt `#0F3B2E` with a radial vignette. App chrome is midnight navy `#0B1626`.
+- Accent: gold `#D4AF37` / soft gold `#E8C76A` for highlights, turn rings and buttons.
+- Cards: ivory face `#FAF6EC`, red suits `#B3261E`, black suits `#1B1B1F`. The card back is navy with a gold geometric "502" monogram.
+- Typography: a serif display font for titles and scores (optional `expo-font`). System sans for body text.
+- Motion: deal fan-out, card glide to the discard pile, penalty-counter "pulse", and a gold shimmer for the round winner. All animations are disabled under reduce-motion.
+
+| Screen | Purpose | Main UI elements |
+|---|---|---|
+| Home | Entry point | Logo, Play, History, Rules, Settings. Resume-game card (stretch) |
+| Game setup | Configure a game | Name field, opponent stepper (1–5), optional bot difficulty, seat preview, Start |
+| Main game | Play | Opponent seats around the top arc (avatar, name, card count, total score, turn ring). Centre: draw pile, discard pile, active-suit badge, pending-effect banner ("Draw 4 — play a 2 or accept"). Bottom: the human's scrollable hand, with legal cards raised and gold-outlined. Action bar: Draw / Accept penalty. Menu (restart/quit) |
+| Suit selection | After a Jack | Modal with four large suit buttons (symbol + name), plus Cancel |
+| Round results | End of a round | Winner and reason (went out / 7♥). Per-player list of cards left, round points, new total and progress bar toward 502. Eliminated tags. Next round button |
+| Final results | End of the game | Champion banner, final standings and placements, rounds played. Play again / New setup / Home |
+| Game history | Past games | List (date, players, winner, human win/loss). Detail view with per-round table. Local/cloud indicator. Clear history |
+| Rules | Reference | Sections: objective, turn, special cards table, scoring table, elimination, a link to the official source |
+| Settings | Preferences | Name, bot speed, animations, haptics, cloud sync toggle (bonus), app version |

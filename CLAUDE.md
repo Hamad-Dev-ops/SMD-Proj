@@ -1,0 +1,89 @@
+# CLAUDE.md — 502 Card Battle
+
+A university SMD course project: an offline single-player **502** card game for Android. Built with **Expo + React Native + TypeScript**. It's an original implementation of the game described at https://502-game.vercel.app/ and does not copy the website.
+
+## Current phase
+
+**Phase 1 (Expo foundation) is complete. See `docs/PHASE_1_REPORT.md`.**
+Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
+**The D-xx rule decisions in `docs/GAME_RULES.md` §4 are still unapproved.** Don't implement any mechanic that depends on one until it's approved.
+
+## Phase workflow
+
+| Phase | Scope |
+|---|---|
+| 0 | Discovery, rule verification, planning docs ✅ |
+| 1 | `git init`, Expo TS project, tooling (lint, Jest), theme tokens, navigation skeleton with placeholder screens. Runs in Expo Go |
+| 2 | Pure game engine + unit tests (TDD) |
+| 3 | Bot opponents + simulation tests |
+| 4 | Game state context + main game UI (table, hand, piles, suit picker) |
+| 5 | Round/final results, elimination flow, replay |
+| 6 | Local persistence (settings, history), Rules and Settings screens |
+| 7 | Animations, polish, accessibility pass |
+| 8 | Firebase bonus (cloud history) |
+| 9 | Hardening, APK build, final documentation |
+
+At the end of each phase: summarise the changes, list the files, report test results honestly, then **stop and wait for approval**.
+
+## Development restrictions
+
+- Don't install, upgrade or remove packages, or change global or system settings, without approval for the current phase.
+- Don't add a dependency unless it's listed in `docs/ARCHITECTURE.md` §1, or the student has approved it.
+- Never commit secrets (Firebase config with keys goes in `.env` / `app.config` extras and stays out of git if private).
+- Online multiplayer, rooms, chat, voice and login UI are **out of scope** (see `docs/REQUIREMENTS.md` §4).
+
+## Rule-verification policy
+
+- `docs/GAME_RULES.md` is the authoritative rule spec. **R-xx** rules are official. **D-xx** rules are project decisions.
+- The official site is the primary reference for mechanics. Course assignment requirements override it where they're explicit.
+- **Never invent an "official" rule.** If something isn't specified, add a D-xx entry with a rationale and ask for approval.
+- Any code that implements a rule must reference its ID in a test name (e.g. `R-10`, `D-03`).
+
+## Architecture rules
+
+- `src/engine/` is **pure TypeScript**: no React/RN/Expo imports, no `Math.random` (use the seeded RNG in `random.ts`), and no mutation of its inputs.
+- `rules.getLegalActions` is the **single source of truth** for legality. The UI, bots and `applyAction` all use it.
+- State changes only via `engine.applyAction` through `GameContext`'s reducer.
+- Bots must choose only from `getLegalActions`. They may read public info only (card counts, top card, scores), never opponents' hands.
+- Gameplay must never depend on Firebase or the network.
+
+## Coding standards
+
+- TypeScript `strict: true`. No `any` in engine or bot code. Prefer discriminated unions.
+- Function components and hooks only. Memoise heavy lists (the hand, seats).
+- Naming: `PascalCase` for components and types, `camelCase` for functions and variables, and kebab-case route files in `app/`.
+- Keep screens thin and put logic in the engine, state or services layers.
+- Every interactive element needs an `accessibilityLabel` and a touch target of at least 44 dp.
+- Service calls return typed results and never throw into the UI.
+- Tests: Jest (`jest-expo`) and React Native Testing Library. Run `assertInvariants` after every engine action in tests.
+
+## Commands
+
+```powershell
+npm start               # = npx expo start (scan the QR code with Expo Go on Android)
+npm run android         # start and open on a connected device/emulator
+npm test                # Jest (jest-expo preset), tests in tests/**/*.test.ts(x)
+npm run test:coverage   # with coverage
+npm run typecheck       # tsc --noEmit (run `npm start` once first to generate typed routes)
+npm run lint            # expo lint (ESLint flat config + Prettier)
+npm run format          # prettier --write .
+npm run check           # typecheck + lint + test (run before every commit)
+npx expo-doctor         # dependency/config health check
+```
+
+## Expo / tooling conventions (SDK 58)
+
+- **Expo SDK 58** (RN 0.88, React 19.3, TypeScript 6). Expo changes between SDKs, so check the versioned docs at `https://docs.expo.dev/versions/v58.0.0/` rather than relying on memory.
+- **Always add packages with `npx expo install <pkg>`.** For dev deps, run it from Bash as `npx expo install <pkg> -- --save-dev`, because PowerShell drops the bare `--`.
+- Keep `react-dom` pinned to the same version as `react`. expo-router's peer dependencies need it, and removing it breaks npm resolution.
+- Routes live in **root `app/`**, not the template's `src/app/`. Non-route code goes in `src/`, imported via `@/…`. Never put tests inside `app/`.
+- Tests live in `tests/`, mirroring the source layout. **React Native Testing Library v14 is async**: `await render(...)` and `await fireEvent.press(...)`.
+- For navigation tests, use `renderRouter` / `testRouter` from `expo-router/testing-library`.
+- `ios/` and `android/` are generated (CNG) and git-ignored. Never edit them by hand.
+
+## Environment notes (Windows, verified 2026-11-22)
+
+- Node 24.11.0, npm 11.18.0, Git 2.51, Java 21.0.8 (system), Android SDK at `%LOCALAPPDATA%\Android\Sdk` (`ANDROID_HOME` set), Android Studio installed.
+- **No AVD (emulator image) is configured and no device is connected** (re-checked in Phase 1). The app has not run on Android yet.
+- `JAVA_HOME` is not set, and Android Studio's bundled JBR is JDK 25. This only matters for local native builds (`expo run:android`), not for Expo Go.
+- The project path contains a space (`D:\7th Sem\...`). Always quote paths in commands.
