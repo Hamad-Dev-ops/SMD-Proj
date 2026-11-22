@@ -14,7 +14,14 @@ export interface SuitPickerModalProps {
 /** Shown after the human chooses to play a Jack (R-08): a suit must be named. */
 export function SuitPickerModal({ visible, onChoose, onCancel }: SuitPickerModalProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent
+      testID="suit-picker-modal"
+      animationType="fade"
+      onRequestClose={onCancel}
+    >
       <View style={styles.backdrop}>
         <View style={styles.sheet} accessibilityViewIsModal testID="suit-picker">
           <AppText variant="title" tone="gold" center accessibilityRole="header">
