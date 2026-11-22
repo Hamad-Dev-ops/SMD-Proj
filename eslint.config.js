@@ -14,7 +14,7 @@ module.exports = defineConfig([
   },
   {
     // Architecture rule (CLAUDE.md): the engine is pure TypeScript.
-    files: ['src/engine/**/*.ts'],
+    files: ['src/engine/**/*.ts', 'src/bots/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
