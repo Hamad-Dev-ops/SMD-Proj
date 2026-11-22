@@ -28,7 +28,12 @@ export function Screen({
   return (
     <SafeAreaView edges={edges} style={[styles.root, { backgroundColor: bg }]} testID={testID}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.scrollContent}>{content}</ScrollView>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          testID={testID ? `${testID}-scroll` : undefined}
+        >
+          {content}
+        </ScrollView>
       ) : (
         <View style={styles.fill}>{content}</View>
       )}
@@ -39,6 +44,7 @@ export function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   fill: { flex: 1, padding: spacing.lg },
-  scrollContent: { padding: spacing.lg, paddingBottom: spacing.xxxl },
+  // flexGrow: content fills tall screens (centred layouts still work) and scrolls on short ones.
+  scrollContent: { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxxl },
   column: { flex: 1, width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center' },
 });

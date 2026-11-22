@@ -153,7 +153,7 @@ export default function GameScreen() {
         : 'Round over!';
 
   return (
-    <Screen background="felt" testID="screen-game">
+    <Screen background="felt" scroll testID="screen-game">
       <View style={styles.seats}>
         {opponents.map((p) => {
           const mp = match.players.find((x) => x.id === p.id)!;
@@ -294,7 +294,7 @@ export default function GameScreen() {
 const styles = StyleSheet.create({
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   seats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
-  center: { flex: 1, justifyContent: 'center', minHeight: 200 },
+  center: { flex: 1, justifyContent: 'center', minHeight: 170, paddingVertical: spacing.sm },
   mine: {
     marginTop: spacing.sm,
     padding: spacing.sm,

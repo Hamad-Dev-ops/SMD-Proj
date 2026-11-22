@@ -217,3 +217,19 @@ describe('game table', () => {
     expect(screen.getByText('No match in progress')).toBeTruthy();
   });
 });
+
+describe('small-screen layout (Phase 8 fix)', () => {
+  it('the table scrolls when it does not fit, and still fills tall screens', async () => {
+    await renderTable(
+      gameFrom({
+        hands: [['3H', '4H'], ['5C'], ['6C'], ['7C'], ['9C'], ['10C']],
+        discard: ['9S'],
+      }),
+    );
+    const scroll = screen.getByTestId('screen-game-scroll');
+    expect(scroll.props.contentContainerStyle).toMatchObject({ flexGrow: 1 });
+    // The bottom controls are inside the scrollable content, so they stay reachable.
+    expect(screen.getByTestId('btn-leave')).toBeTruthy();
+    expect(screen.getAllByTestId(/^seat-P\d$/)).toHaveLength(5);
+  });
+});
