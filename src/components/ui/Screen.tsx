@@ -30,6 +30,8 @@ export function Screen({
       {scroll ? (
         <ScrollView
           contentContainerStyle={styles.scrollContent}
+          // Buttons respond on the first tap even while a text field's keyboard is open.
+          keyboardShouldPersistTaps="handled"
           testID={testID ? `${testID}-scroll` : undefined}
         >
           {content}

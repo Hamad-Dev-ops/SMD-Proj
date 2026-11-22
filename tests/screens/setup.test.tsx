@@ -71,4 +71,11 @@ describe('Setup screen', () => {
     expect(match.round.players.map((p) => p.hand.length)).toEqual([7, 7, 7]);
     expect(match.round.currentPlayerId).toBe('human'); // D-15
   });
+
+  it('Phase 8 fix: buttons respond on the first tap while the keyboard is open', async () => {
+    await renderSetup();
+    expect(screen.getByTestId('screen-setup-scroll').props.keyboardShouldPersistTaps).toBe(
+      'handled',
+    );
+  });
 });
