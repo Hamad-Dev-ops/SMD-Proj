@@ -202,7 +202,7 @@ type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleVio
 
 | File | Responsibility |
 |---|---|
-| `state.ts` | Types only. `Player`, `PendingTwoStack` / `PendingAceOfSpades` / `PendingSkip` (union `PendingEffect`), `RoundOutcome` (`EMPTIED_HAND` / `SEVEN_OF_HEARTS` with `winnerId`, or `BLOCKED` with `winnerId: null`), `GameState = RoundInProgressState \| RoundOverState`, `GameAction` (5 types), `EngineError` (typed codes), `GameEvent` (20 structured events) and `PlayerSetup` |
+| `state.ts` | Types only. `Player`, `PendingTwoStack` / `PendingAceOfSpades` / `PendingSkip` (union `PendingEffect`), `RoundOutcome` (`EMPTIED_HAND` / `SEVEN_OF_HEARTS` with `winnerId`, or `BLOCKED` with `winnerId: null`), `GameState = RoundInProgressState \| RoundOverState`, `GameAction` (5 types), `EngineError` (typed codes), `GameEvent` (18 structured event types) and `PlayerSetup` |
 | `turns.ts` | `activePlayers`, `findPlayer`, `nextActivePlayerId` (clockwise, skips eliminated players: D-18) |
 | `piles.ts` | `drawableCount`, and `drawCards` with lazy recycling (R-24, D-17) and shortfall (D-16b) |
 | `rules.ts` | **The only validator.** `checkCardRule`, `checkAction` (documented precedence), `getLegalActions`, `getPlayableCards`, `isLegalAction`, `topCard`, `drawableCountOf` |

@@ -135,7 +135,7 @@ The first check that fails decides the error:
 | Last card | Result |
 |---|---|
 | Ordinary card | `EMPTIED_HAND`, the player wins |
-| Jack | No suit needed; a supplied suit is ignored; no effect (D-05) |
+| Jack | No suit needed; a supplied *valid* suit is ignored, an invalid one is rejected with `INVALID_SUIT`; no effect (D-05) |
 | 8, including a countering 8 | No skip (D-06) |
 | 2 | The next active player draws 2 with no answer (R-16a). On a stack, they draw the total + 2 (D-07) |
 | A♠ | The next player draws 5 (R-16a) |
@@ -148,7 +148,7 @@ The first check that fails decides the error:
 
 ## 10. Game event log
 
-All 20 event types:
+All 18 event types (corrected in the Phase 3A audit; this report originally said 20):
 - **Round lifecycle:** `ROUND_STARTED`, `ROUND_BLOCKED`, `ROUND_ENDED`.
 - **Plays:** `CARD_PLAYED {finalCard}`, `SUIT_SELECTED`.
 - **Penalties:** `PENALTY_CREATED`, `PENALTY_INCREASED`, `PENALTY_PASSED`, `PENALTY_ACCEPTED`, `PENALTY_DRAWN`, `PENALTY_SHORTFALL`.
@@ -206,7 +206,7 @@ The test categories requested in the brief map to suites as follows (details in 
 
 ## 14. Known limitations
 
-- `BLOCKED` and the zero-card accept can't be reached through legal play (§8). Their tests build states directly, with the counter pre-set or a penalty on a single-card discard pile. These states pass every invariant but couldn't arise in a game.
+- `BLOCKED` (proof: §8 and GAME_RULES §4.2.4a) and the zero-card accept (proof: GAME_RULES §4.2.2, a different argument based on discard-pile size; re-verified in `PHASE_3A_AUDIT_REPORT.md`) can't be reached through legal play. Their tests build states directly, with the counter pre-set or a penalty on a single-card discard pile. These states pass every invariant but couldn't arise in a game.
 - `validateGameState` runs twice per action. It was not profiled separately. The whole engine test run, including the 145,288 simulated actions, completes in roughly 15 s on this machine, which is fast enough for interactive play. Phase 4 can skip the input check for states the engine produced itself, if profiling ever shows a need.
 - The log keeps everything for the current round, with no cap. Over the simulations the maximum was about 413 actions, so this is fine for now.
 - Unreachable defensive branches are not covered: `turns.ts` error throws and a few `stateValidation` messages. This explains the lower per-file coverage.
