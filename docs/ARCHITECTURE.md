@@ -232,6 +232,32 @@ type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleVio
 
 **Events** carry counts but never drawn card ids, so the log can't leak hidden hands to bots or UI.
 
+### 3.3 Implemented in Phase 4 (scoring, elimination, match progression)
+
+| File | Responsibility |
+|---|---|
+| `scoring.ts` | `cardPoints` (R-17: the single source of card values), `handPoints`, and `scoreRound(roundOver)` → `RoundScore` (each participant's own remaining hand: the winner scores 0 on `EMPTIED_HAND`, keeps their hand on `SEVEN_OF_HEARTS`, and every hand counts on `BLOCKED`) |
+| `standings.ts` | `MatchPlayer` (cumulative score, `eliminated`, `eliminatedInRound`), `ELIMINATION_THRESHOLD = 502`, and `applyRoundToStandings` (R-18 totals, R-19 elimination with D-13 protection first, R-21 last player standing, R-20/D-12 joint-winner fallback) |
+| `placements.ts` | `computePlacements` (D-25: winners 1st, later elimination higher, then lower total, competition ranking, never a seat tie-break) |
+| `match.ts` | `MatchState` (`ROUND_IN_PROGRESS` / `ROUND_COMPLETE` / `AWAITING_HUMAN_DECISION` / `MATCH_COMPLETE`), `createMatch`, `applyMatchAction`, `startNextRound`, `selectNextStarter` (D-14), `createNextRoundState` (deals to active players only, with D-23 re-deal), `resolveHumanElimination` (D-21 boundary), `validateMatchState`, `RoundRecord`, `MatchResult` |
+
+**Match flow:**
+1. `createMatch` builds round 1 with Phase 3's `createInitialRound` (D-15).
+2. `applyMatchAction` passes the action to `applyAction`. When the round ends, it is scored automatically: `scoreRound`, then `applyRoundToStandings`, then a `RoundRecord`.
+3. The match then moves to `MATCH_COMPLETE` (with `MatchResult` and placements), `AWAITING_HUMAN_DECISION` (the human was eliminated this round and the match goes on), or `ROUND_COMPLETE`.
+4. `startNextRound` picks the D-14 starter and deals from the stored RNG state.
+
+**Invariants (`validateMatchState`, checked before and after every transition):**
+- Seats line up between the match and the round.
+- Each cumulative score equals the sum of its recorded round points.
+- `eliminated` and `eliminatedInRound` agree.
+- Round and match elimination flags match while a round is in progress, and the starter is active.
+- Between rounds there are at least 2 active players.
+- `AWAITING_HUMAN_DECISION` means the human was eliminated this round.
+- In `MATCH_COMPLETE`, every non-winner is eliminated and the placements are complete.
+
+**D-21 boundary.** `HumanEliminationChoice = 'WATCH' | 'SKIP_TO_RESULT'` is recorded as `humanEliminationChoice`. It is presentation metadata only: the rules, dealing and scoring don't read it, so both choices produce identical standings, and this is tested. Bot play, visible watching and headless simulation are later phases.
+
 ## 4. Engine responsibility split
 
 | Responsibility | Module | Notes |

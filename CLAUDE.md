@@ -4,7 +4,7 @@ A university SMD course project: an offline single-player **502** card game for 
 
 ## Current phase
 
-**Phases 0–3 are complete** (reports in `docs/PHASE_N_REPORT.md`). **Phase 4 has NOT been approved.**
+**Phases 0–4 are complete** (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
 
 Decision status is in `docs/GAME_RULES.md` §4.3:
@@ -31,7 +31,8 @@ Implement only R-xx rules and approved D-xx decisions. Don't implement any mecha
 | 1 | Expo SDK 58 foundation, tooling, theme, navigation with placeholder screens | ✅ |
 | 2 | Card domain: cards, seeded shuffle, dealing, card integrity | ✅ |
 | 3 | Core round engine: legal moves, turns, all special cards, penalties, exhaustion, blocked rounds, round-end state, simulations | ✅ |
-| later | Round scoring, cumulative totals, elimination, next-round starter, game winner (D-12–D-14) · bot strategy · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
+| 4 | Round scoring, cumulative totals, 502 elimination with protection, D-14 starter, placements (D-25), D-21 pending state, match simulations | ✅ |
+| later | Bot strategy (must prefer playing over drawing: audit M-1) · D-21 Watch/Skip runners · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
 
 At the end of each phase: summarise the changes, list the files, report test results honestly, then **stop and wait for approval**.
 
@@ -68,7 +69,7 @@ At the end of each phase: summarise the changes, list the files, report test res
 - Every interactive element needs an `accessibilityLabel` and a touch target of at least 44 dp.
 - Service calls return typed results and never throw into the UI.
 - Tests: Jest (`jest-expo`) and React Native Testing Library. Engine tests build exact states with `makeState` and apply actions with `act` (`tests/engine/helpers.ts`), which asserts `validateGameState` after every action.
-- Engine API: `createInitialRound(setup, seed)` and `applyAction(state, action)` return `Result`. Legality comes only from `checkAction` / `getLegalActions` (`src/engine/rules.ts`).
+- Engine API: matches go through `createMatch`, `applyMatchAction`, `startNextRound` and `resolveHumanElimination` (`match.ts`); rounds through `createInitialRound` / `applyAction`. All return `Result`. Card values come only from `scoring.ts › cardPoints`. Legality comes only from `checkAction` / `getLegalActions` (`src/engine/rules.ts`).
 
 ## Commands
 

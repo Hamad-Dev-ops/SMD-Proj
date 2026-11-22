@@ -20,6 +20,18 @@ npm run lint             # expo lint
 npm run check            # all three
 ```
 
+**Phase 4 suites (`tests/engine/`):**
+
+| Suite | Covers |
+|---|---|
+| `scoring.test.ts` | Every card-value category (22 cases); all 52 cards (total 855, counts per value); multi-card hands (the official 135 example); empty hand; `EMPTIED_HAND` / `SEVEN_OF_HEARTS` / `BLOCKED` round scores; final-card penalty cards counted for the target; piles never scored; eliminated players excluded; in-progress round rejected |
+| `standings.test.ts` | Totals accumulate and don't reset; 501 stays, 502 and 600 are eliminated; a winner reaching or exceeding 502 is protected; same-round eliminations; multiple eliminations; last player standing; a protected sole survivor wins; protection doesn't carry over; the D-12 fallback with single and joint winners; a BLOCKED round with survivors; input validation; no mutation |
+| `placements.test.ts` | Winner 1st; later elimination ranks higher; same round ranks by lower total; ties 1-2-2-4 and joint winners 1-1-3; seat never used as a tie-break; a later elimination beats a lower total; unfinished or invalid input rejected |
+| `match.test.ts` | D-14: unique lowest score; a tie including the winner; a tie without the winner (exclusive clockwise, starter checked last); an eliminated starter as anchor; eliminated players never chosen. Progression: a regression check that round 1 equals `createInitialRound` exactly; round scoring and records; next round dealt to active players only; D-13 protection; protected winner wins; no round or action after the match ends; engine errors pass through unchanged; an invalid match is rejected. D-21: the pending state and its typed decision; both choices resolve; identical results for Watch and Skip; no pending state when the match ends; invalid resolution rejected |
+| `match-simulation.test.ts` | 300 seeded matches (2–6 players × 60, two policies), checked by independent D-13, D-14 and D-25 oracles after every round and every new round. Also: dealing only to active players, D-21 state correctness, exactly one winner (fallback asserted 0), Watch vs Skip giving identical standings over 40 seeds, and reproducibility |
+
+Results: **311/311 tests pass** (20 suites). Engine line coverage is 97.0%.
+
 **Phase 3 suites (`tests/engine/`).** Helpers live in `helpers.ts`:
 - `makeState` builds exact states and auto-places unmentioned cards, so all 52 stay accounted for.
 - `act` applies an action and asserts `validateGameState`.

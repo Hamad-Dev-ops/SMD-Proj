@@ -12,3 +12,5 @@ export * from './stateValidation';
 export * from './engine';
 export * from './scoring';
 export * from './standings';
+export * from './placements';
+export * from './match';
