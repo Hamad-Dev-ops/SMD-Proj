@@ -1,7 +1,7 @@
 # 502 Card Battle — Requirements
 
 > Phase 0 draft. Rule references (R-xx, D-xx) point to [GAME_RULES.md](GAME_RULES.md).
-> **D-xx items are project decisions, not official rules.** Their approval status is in [GAME_RULES.md §4.3](GAME_RULES.md). Approved so far: D-01, D-03–D-08, D-15, D-18, D-23. D-16a–d and D-17 are pending.
+> **D-xx items are project decisions, not official rules.** Their approval status is in [GAME_RULES.md §4.3](GAME_RULES.md). Approved: D-01, D-03–D-08, D-15, D-16a–d, D-17, D-18, D-23, D-24. Still proposed for later phases: D-09, D-12, D-13, D-14, D-19, D-20, D-21, D-22.
 
 ## 1. Scope
 
@@ -16,7 +16,7 @@ The app is an **offline, single-player** Android game (Expo / React Native / Typ
 | FR-03 | **Game setup** | The player enters their name (default "You", max 16 characters) and picks the number of opponents. Bot difficulty is optional (FR-13). A Start button begins a new game. |
 | FR-04 | **Deck and dealing** | A 52-card deck with no jokers, shuffled. 7 cards go to each active player. The starting card is neutral (R-05): 2/J/any Ace/7♥ go to the bottom and the next card is turned up. |
 | FR-05 | **Legal card selection** | Legal cards are visually highlighted. Illegal cards cannot be played, and tapping one shows a short reason. Matching follows R-06 and the Jack-suit rule (D-03). |
-| FR-06 | **Card drawing** | Drawing one card ends the turn (R-07). A drawn card cannot be played until the player's next turn. Drawing is unavailable while a penalty is pending. Accepting the penalty replaces it. |
+| FR-06 | **Card drawing** | Drawing one card ends the turn (R-07). A drawn card cannot be played until the player's next turn. Drawing is unavailable while a penalty is pending. Accepting the penalty replaces it, and accepting a penalty ends the turn (R-14a; D-24 for the A♠). Drawing is also unavailable when nothing is drawable (D-16c): the player must play a legal card, or Pass only if none exists. |
 | FR-07 | **Special cards** | Jack wild + suit choice (R-08). 7♥ ends the round (R-09). 2 stacking +2 (R-10). A♠ draws 5, passed by other Aces, fixed at 5 (R-11/12). 8 skip with 8 counter (R-13). Restrictions R-14 and D-01. Final-card cases R-16a, D-05–D-08. |
 | FR-08 | **Pending-effect display** | Any pending penalty or skip, its size and who it targets are always visible. So is any active Jack suit. |
 | FR-09 | **Turn management** | Play goes in a fixed direction and skips eliminated players (D-18). There is a clear current-player indicator. Bot turns run automatically with a short, configurable delay. |
@@ -31,7 +31,8 @@ The app is an **offline, single-player** Android game (Expo / React Native / Typ
 | FR-18 | **Rules screen** | An in-app, original-wording summary of the standard rules and card values, linking to the official site as the source. |
 | FR-19 | **Settings** | Player name. Bot speed (slow/normal/fast). Animations on/off (and reduce-motion). Sound/haptics on/off (if implemented). Optional cloud-sync toggle (bonus). Settings persist. |
 | FR-20 | **Human elimination** | If the human is eliminated, offer Watch or Skip to result (D-21). |
-| FR-21 | **Draw-pile handling** | Reshuffle per R-24 / D-17. Shortfall, nothing to draw, and a blocked round are handled per D-16a–D-16d without crashing, stalling or losing cards (GAME_RULES.md §4.2, *pending approval*). |
+| FR-21 | **Draw-pile handling** | Recycle the discard pile (minus its top card) whenever a card is needed and the draw pile is empty, keeping the suit, penalty and turn (R-24, D-17). A penalty shortfall draws what exists and forgives the rest, with required and drawn counts logged and shown to the player (D-16b). While exhausted: a forced play, otherwise Pass (D-16c). After `consecutiveNoProgressCount` reaches the number of active players, the round ends `BLOCKED` with no winner, everyone scores their hand, and there's no protection (D-16d). There must never be a crash, stall, early block or lost card (GAME_RULES.md §4.2). |
+| FR-21a | **Blocked-round display** | Round results show "Blocked: no round winner" and the reason. History records `BLOCKED` as a distinct end reason. |
 | FR-22 *(bonus)* | **Cloud game history** | Finished games sync to Firestore under the user's anonymous account. Cloud history can be viewed. Gameplay never depends on it. |
 
 ## 3. Non-functional requirements

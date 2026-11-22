@@ -82,13 +82,13 @@ The details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 | Firebase Auth persistence in React Native | Users lose their anonymous identity | Use `initializeAuth` with `getReactNativePersistence(AsyncStorage)`. It's a bonus and can fail without consequence |
 | Path with a space | Script or tool failures | Quote paths. If tools break, move the project to a path without spaces |
 | Layout for a 6-player table and large hands on small screens | UX issues | Compact seat chips, a horizontally scrollable or fanned hand, and early testing at 360 dp |
-| Bot loops or stalls | Game hangs | Bots use only legal actions. The fallback is the first legal action. Simulation tests have step caps. D-16d (pending) covers deadlock |
+| Bot loops or stalls | Game hangs | Bots use only legal actions. The fallback is the first legal action. Simulation tests have step caps. D-16d (approved) covers deadlock |
 
 ## 5. Outstanding questions (student/supervisor approval required)
 
 > **Status update (Phase 3 review):**
-> - **Approved:** D-01, D-03, D-04, D-05–D-08, D-15, D-18 and D-23.
-> - **D-16/D-17:** a revised proposal is pending ([GAME_RULES.md §4.2](GAME_RULES.md)). It replaces question 6 below.
+> - **Approved:** D-01, D-03, D-04, D-05–D-08, D-15, D-16a–d, D-17, D-18, D-23 and D-24.
+> - **D-16/D-17:** approved in revised form ([GAME_RULES.md §4.2](GAME_RULES.md)). This answers question 6 below, and Option A was chosen for the blocked round.
 > - The remaining questions about D-12–D-14, D-21 and D-22 are still open.
 >
 > This list never covered every decision: D-05–D-09, D-17, D-19 and D-20 had no question here. The complete list is in GAME_RULES.md §4.3.

@@ -152,15 +152,15 @@ interface GameState {
   activeSuit: Suit | null;         // set by a Jack (D-03)
   pendingEffect: PendingEffect | null;
   roundStarterId: string;
-  consecutivePasses: number;       // D-16d blocked-round detection (pending)
+  consecutiveNoProgressCount: number; // D-16c/D-16d: +1 PASS or zero-card accept; 0 on play/draw
   rounds: RoundResult[];
   log: GameEvent[];                // for UI messages/animations (bounded)
 }
 
 interface RoundResult {
   roundNumber: number;
-  winnerId: string | null;          // null only for a blocked round (D-16d Option A, pending)
-  endReason: 'emptiedHand' | 'sevenOfHearts' | 'blocked';
+  winnerId: string | null;          // null only when endReason === 'BLOCKED' (D-16d Option A)
+  endReason: 'EMPTIED_HAND' | 'SEVEN_OF_HEARTS' | 'BLOCKED';
   scores: { playerId: string; cards: Card[]; points: number; totalAfter: number }[];
   eliminatedIds: string[];
 }
@@ -203,7 +203,7 @@ type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleVio
 | Deck generation | `cards.ts` | 4 × 13 cards with unique ids. `cardPoints(card)` implements R-17. |
 | Shuffling | `random.ts` | A seeded PRNG (e.g. mulberry32) with Fisher–Yates. The RNG state is stored in `GameState`, so replays are reproducible. |
 | Dealing and starting card | `deck.ts` | Deals 7 to each active player. Moves a special starting card to the bottom and repeats (R-05). Termination is guaranteed because 39 neutral cards exist. |
-| Draw with reshuffle | `deck.ts` | `drawCards(state, n)` reshuffles the discard pile minus its top card when needed (R-24, D-17). Shortfall, nothing to draw and blocking follow D-16a–d (GAME_RULES.md §4.2, pending). |
+| Draw with reshuffle | `deck.ts` | `drawCards(state, n)` reshuffles the discard pile minus its top card when needed (R-24, D-17). Shortfall (logged as `PENALTY_DRAWN { required, drawn, forgiven }`), nothing to draw (PASS) and blocking follow the approved D-16a–d (GAME_RULES.md §4.2, pending). |
 | Move validation | `rules.ts` | `getLegalActions(state, playerId)` is the **only** place legality is defined. The UI highlighting, the bot and `applyAction` all call it. |
 | Special-card resolution | `engine.ts` | A `resolvePlay` switch on card type, following the GAME_RULES §5 pseudocode. |
 | Pending effects | `engine.ts` + `rules.ts` | `pendingEffect` restricts legal actions. `ACCEPT_PENALTY` resolves it. |

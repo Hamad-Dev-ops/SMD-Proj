@@ -6,12 +6,21 @@ A university SMD course project: an offline single-player **502** card game for 
 
 **Phases 1 (Expo foundation) and 2 (card domain) are complete. See `docs/PHASE_1_REPORT.md` and `docs/PHASE_2_REPORT.md`.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
-**Phase 3 has NOT started.** Decision status is listed in `docs/GAME_RULES.md` §4.3:
-- **Approved:** D-01, D-03, D-04, D-05–D-08, D-15, D-18, D-23.
-- **Pending (revised proposal in §4.2):** D-16a–D-16d, D-17.
-- **Others:** proposed.
+**Phase 3 has NOT started. It is waiting for the student's final go-ahead.** Decision status is in `docs/GAME_RULES.md` §4.3:
+- **Official rules:** the R-xx entries (from the website).
+- **Approved project decisions:** D-01, D-03–D-08, D-15, D-16a–D-16d, D-17, D-18, D-23, D-24.
+- **Proposed (later phases, NOT approved):** D-09, D-12, D-13, D-14, D-19, D-20, D-21, D-22.
 
-Implement only approved decisions. Don't implement any mechanic that depends on a pending or proposed decision.
+Implement only R-xx rules and approved D-xx decisions. Don't implement any mechanic that depends on a proposed decision.
+
+**Exhaustion terms (D-16/D-17) use these exact names in code:**
+- `drawable = drawPile.length + max(0, discardPile.length − 1)`.
+- `consecutiveNoProgressCount`: never `passCounter` or `consecutivePasses`.
+  - **+1** on PASS or a zero-card penalty acceptance.
+  - **Reset to 0** on any card played or at least one card drawn.
+  - **Unchanged** on a skip acceptance.
+- When it equals the number of active players, the round ends with `endReason: 'BLOCKED'` and `winnerId: null`.
+- Every penalty draw logs `PENALTY_DRAWN { required, drawn, forgiven }`.
 
 ## Phase workflow
 
