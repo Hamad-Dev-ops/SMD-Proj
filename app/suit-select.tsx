@@ -3,18 +3,19 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { isRedSuit, SUIT_NAME, SUIT_SYMBOL, SUITS as ENGINE_SUITS } from '@/engine';
 import { colors, MAX_CONTENT_WIDTH, MIN_TOUCH, radius, spacing } from '@/theme';
 
 /**
- * Presentation-only suit list. The real Suit type arrives with the card
- * domain (Phase 2); this screen will then receive/return a typed suit.
+ * Suit list derived from the engine's single source of truth. The chosen
+ * suit is not yet returned to a game (gameplay arrives in Phase 4).
  */
-const SUITS = [
-  { key: 'hearts', name: 'Hearts', symbol: '♥', red: true },
-  { key: 'diamonds', name: 'Diamonds', symbol: '♦', red: true },
-  { key: 'clubs', name: 'Clubs', symbol: '♣', red: false },
-  { key: 'spades', name: 'Spades', symbol: '♠', red: false },
-] as const;
+const SUITS = ENGINE_SUITS.map((key) => ({
+  key,
+  name: SUIT_NAME[key],
+  symbol: SUIT_SYMBOL[key],
+  red: isRedSuit(key),
+}));
 
 export default function SuitSelectScreen() {
   return (

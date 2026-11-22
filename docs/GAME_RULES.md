@@ -119,6 +119,7 @@ These follow from the confirmed rules, so they need no approval:
 | **D-20** | Top card after a penalty is accepted | The effect is cleared. The next player matches the 2 / A♠ / 8 normally by suit or value. Playing a fresh 2 on it starts a new penalty. | Effects trigger only when a card is played. | — |
 | **D-21** | The human is eliminated while bots remain | Offer a choice: **Watch** (bots play on, with animation) or **Skip to result** (simulated instantly). The final standings are recorded either way. | Good UX. It doesn't change the rules. | End the game immediately. |
 | **D-22** | House-rule variants | **Not implemented in the MVP.** They could become optional settings later, if approved. | Keeps scope tight. Standard rules come first. | — |
+| **D-23** *(added Phase 2)* | After dealing, **every** remaining card is a 2/J/A/7♥, so R-05's "put it at the bottom and turn up another" can never produce a neutral card | **Re-deal**: reshuffle all 52 cards and deal again. The Phase 2 engine **detects** this and returns `NO_NEUTRAL_STARTING_CARD` instead of an invalid deal. Applying the re-deal is a Phase 3 action, pending approval. | It's only possible with 6 players (10 cards remain and 13 cards are excluded). The probability is about 1.8 × 10⁻⁸, and it occurred 0 times in 200,000 seeded deals. The official rules don't cover it. | Allow a starting 8 or a normal card from a hand (no basis in the rules). |
 
 ---
 

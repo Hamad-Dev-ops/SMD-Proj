@@ -20,6 +20,14 @@ npm run lint             # expo lint
 npm run check            # all three
 ```
 
+**Phase 2 suites (`tests/engine/`):**
+- `cards.test.ts`: deck composition, identities, immutability, classification, R-05 neutrality.
+- `random.test.ts`: PRNG reproducibility, range, a Fisher–Yates permutation check, non-mutation, the exact swap sequence, and a seeded 60,000-shuffle uniformity check.
+- `deck.test.ts`: dealing for 2–6 players, round-robin order, determinism, R-05 cycling with stacked decks, a starting 8, `NO_NEUTRAL_STARTING_CARD`, a 2,000-seed property test, invalid inputs, and `validateDeal`.
+- `invariants.test.ts`: missing, duplicate, invalid and wrong-total cards, with locations.
+
+Engine line coverage is 97.7%.
+
 **Phase 1 suites:** `navigation.test.tsx` (every route opens, plus the main flows), `components/Button.test.tsx`, `screens/setup.test.tsx` (FR-02 opponent limits), and `theme.test.ts` (WCAG AA contrast for every text/background token pair).
 
 Manual device testing on Android uses Expo Go or a dev build, with a checklist (§8).

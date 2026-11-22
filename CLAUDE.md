@@ -4,7 +4,7 @@ A university SMD course project: an offline single-player **502** card game for 
 
 ## Current phase
 
-**Phase 1 (Expo foundation) is complete. See `docs/PHASE_1_REPORT.md`.**
+**Phases 1 (Expo foundation) and 2 (card domain) are complete. See `docs/PHASE_1_REPORT.md` and `docs/PHASE_2_REPORT.md`.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
 **The D-xx rule decisions in `docs/GAME_RULES.md` §4 are still unapproved.** Don't implement any mechanic that depends on one until it's approved.
 
@@ -41,7 +41,9 @@ At the end of each phase: summarise the changes, list the files, report test res
 
 ## Architecture rules
 
-- `src/engine/` is **pure TypeScript**: no React/RN/Expo imports, no `Math.random` (use the seeded RNG in `random.ts`), and no mutation of its inputs.
+- `src/engine/` is **pure TypeScript**: no React/RN/Expo imports, no `Math.random` (use the seeded RNG in `random.ts`), and no mutation of its inputs. **ESLint enforces this.**
+- Pile convention: **the top is the last array element.** Card definitions (suits, ranks, names, symbols) live only in `src/engine/`. UI code imports them from `@/engine`.
+- Expected failures return `Result<T, E>` with a typed `code`. Throwing is reserved for programmer errors, such as a bad Rng.
 - `rules.getLegalActions` is the **single source of truth** for legality. The UI, bots and `applyAction` all use it.
 - State changes only via `engine.applyAction` through `GameContext`'s reducer.
 - Bots must choose only from `getLegalActions`. They may read public info only (card counts, top card, scores), never opponents' hands.

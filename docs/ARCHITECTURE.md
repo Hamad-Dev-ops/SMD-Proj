@@ -179,6 +179,23 @@ interface GameHistory {           // persisted record
 type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleViolation };
 ```
 
+### 3.1 Implemented in Phase 2 (card domain)
+
+| File | Contents |
+|---|---|
+| `src/engine/types.ts` | `SUITS`/`RANKS` constant tuples, with `Suit`/`Rank` **derived** from them so there's a single source of truth. `CardId` template-literal type (`"10H"`, `"AS"`). Readonly `Card`. Generic `Result<T,E>` with `ok`/`err` |
+| `src/engine/cards.ts` | `STANDARD_DECK` (frozen, canonical order), `createDeck()` (fresh array), `getCardById`, `cardIdOf`, guards (`isSuit`, `isRank`, `isValidCard`), classification (`isJack`, `isTwo`, `isEight`, `isAce`, `isAceOfSpades`, `isSevenOfHearts`, `isCounterAce`, `isWildCard`, `specialKindOf`, `isSpecialCard`, `isNeutralStartingCard`), labels (`describeCard`, `shortLabel`, `SUIT_NAME`, `SUIT_SYMBOL`) |
+| `src/engine/random.ts` | `Rng = () => number`, `createSeededRng(seed)` (mulberry32), `randomInt`, non-mutating Fisher–Yates `shuffle` |
+| `src/engine/invariants.ts` | `validateCardIntegrity(locations)` returns `{ok, issues}`, with issue kinds `INVALID_CARD` / `DUPLICATE_CARD` / `MISSING_CARD` / `WRONG_TOTAL`. Also `validateDeck`, `describeIssue`, `assertCardIntegrity` (tests/dev only) |
+| `src/engine/deck.ts` | `MIN_PLAYERS`/`MAX_PLAYERS`/`HAND_SIZE`, `dealFromDeck(deck, n)` (deterministic), `dealNewRound(n, rng)`, `dealLocations`, `validateDeal`. Errors: `INVALID_PLAYER_COUNT`, `INVALID_DECK`, `NO_NEUTRAL_STARTING_CARD` (D-23) |
+| `src/engine/index.ts` | The public barrel. App code imports from `@/engine` |
+
+**Pile convention:** the top of a pile is the **last** array element and the bottom is index 0. Dealing is round-robin from the top, seat 0 first.
+
+**Purity enforcement:** an ESLint override for `src/engine/**` bans imports of React, React Native and Expo, imports from `@/components`, `@/state`, `@/services` and `@/theme`, any use of `Math.random`, and `new Date()`. Engine files import only each other, using relative paths.
+
+**Scoring values (R-17) are deliberately not in `cards.ts` yet.** They belong with scoring (`scoring.ts`), which is out of scope for Phase 2.
+
 ## 4. Engine responsibility split
 
 | Responsibility | Module | Notes |
