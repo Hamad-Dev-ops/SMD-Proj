@@ -10,3 +10,4 @@ export * from './piles';
 export * from './rules';
 export * from './stateValidation';
 export * from './engine';
+export * from './scoring';

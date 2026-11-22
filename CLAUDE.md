@@ -9,8 +9,8 @@ Each phase needs explicit student approval before any work starts. Never start t
 
 Decision status is in `docs/GAME_RULES.md` §4.3:
 - **Official rules:** the R-xx entries (from the website).
-- **Approved project decisions:** D-01, D-03–D-09, D-15, D-16a–D-16d, D-17, D-18, D-19, D-20, D-23, D-24.
-- **Proposed (later phases, NOT approved):** D-12, D-13, D-14, D-21, D-22.
+- **Approved project decisions:** D-01, D-03–D-09, D-12–D-15, D-16a–D-16d, D-17–D-25.
+- **Proposed (NOT approved):** none at present.
 
 Implement only R-xx rules and approved D-xx decisions. Don't implement any mechanic that depends on a proposed decision.
 

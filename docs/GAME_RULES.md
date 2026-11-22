@@ -1,8 +1,8 @@
 # 502 Card Battle — Verified Game Rules
 
 > **Status (updated 22 Nov 2026, second Phase 3 review):**
-> - **Approved:** D-01, D-03–D-09, D-15, D-16a–D-16d, D-17, D-18, D-19, D-20, D-23, D-24 (D-09, D-19 and D-20 approved with the Phase 3 go-ahead).
-> - **Still proposed (later phases):** D-12, D-13, D-14, D-21, D-22.
+> - **Approved:** D-01, D-03–D-09, D-12–D-15, D-16a–D-16d, D-17–D-25 (D-12, D-13, D-14, D-21, D-22 and the new D-25 approved with the Phase 4 brief).
+> - **Still proposed:** none.
 > - The full register is §4.3.
 >
 > Research date: 22 November 2026, re-checked for §4.2 the same day. The official `/rules` page states "Updated 6 November 2026".
@@ -119,9 +119,9 @@ These follow from the confirmed rules, so they need no approval:
 | **D-07** | Final 2 played on an existing 2-stack | The next player draws the **full accumulated total** (e.g. 4 or 6) with no chance to answer, then the round is scored. *(A final 2 with no stack, or a final A♠, is already covered by R-16a, which is confirmed.)* | Consistent with R-10 and R-16a. | — | **Approved** |
 | **D-08** | Final card is an Ace passing a pending A♠ penalty | The next player draws **5** with no chance to answer, then the round is scored. | A passed penalty must land, as in R-16a. | — | **Approved** |
 | **D-09** | Penalty pending when someone goes out on an ordinary card | **Cannot happen.** Under a pending penalty, only the matching counter is legal (R-14). | Follows from the confirmed rules, and the engine enforces it. | — | **Approved** |
-| **D-12** | Everyone crosses 502 and the lowest totals tie | **Joint winners** (recorded as a shared win). | Fair and simple. No official rule exists. | The round winner wins, or the earlier seat wins. | Proposed |
-| **D-13** | Round-winner protection vs the "lowest total wins" tie-break | **Protection takes precedence.** The round winner is never eliminated that round. If they are the only player left, they win the game. The tie-break applies only if no protected player remains. | Protection is stated in four places ([R], [F], [H], [C]). Every *officially defined* round ending has a winner, so the tie-break only matters after a round with no winner, i.e. the blocked round proposed in D-16d. | Apply the tie-break first, so the lowest total wins even over a protected winner. | Proposed |
-| **D-14** | Starter of the next round when several players tie on fewest round points, or when the 7♥ winner did not score fewest | The **active player with the fewest points scored in the previous round** starts. Ties go to the **round winner** if they are among the tied players. Otherwise the earliest tied player in turn order after the previous round's starter starts. | Follows [R]'s primary rule literally. | The round winner always starts. | Proposed |
+| **D-12** | Everyone crosses 502 and the lowest totals tie | **Joint winners.** If the R-20 lowest-total tie-break is reached, every player tied at the lowest cumulative score is a joint winner. No seat-order or other tie-break. | Fair and simple. No official rule exists. Under D-13 this is a **defensive fallback**: it can only be reached after a round with no winner (`BLOCKED`), which is unreachable in valid play (§4.2.4a). | (Rejected: the round winner wins, or the earlier seat wins.) | **Approved** |
+| **D-13** | Round-winner protection vs the "lowest total wins" tie-break | **Protection takes precedence.** The round winner is never eliminated in the round they win, even at 502 or more. If other players remain active, the match continues with the protected winner still active. If only the protected winner remains, they win the match. The R-20 tie-break applies only if no protected player remains. | Protection is stated in four places ([R], [F], [H], [C]). Every officially defined round ending has a winner, and `BLOCKED` is unreachable (§4.2.4a), so the R-20 fallback is defensive only. | (Rejected: tie-break first.) | **Approved** |
+| **D-14** | Starter of the next round | The **active player with the fewest points scored in the previous round** starts. If several active players tie: (1) if the previous round's winner is among them, they start; (2) otherwise, the first tied player found clockwise **after** the previous round's starter. The previous starter is an **exclusive** reference: counting begins at the next seat clockwise, so the starter themselves is considered last. If the previous starter has since been eliminated, their seat is still the reference point and eliminated seats are skipped. An eliminated player is never selected. | Follows [R]'s primary rule literally. Gaps identified in the Phase 3A audit, clarified by the student. | (Rejected: the round winner always starts.) | **Approved** |
 | **D-15** | Who starts the first round ("first player to join")? | **The human player (seat 0).** | In single-player mode the human "joins" first. | Random starter. | **Approved** |
 | **D-16a** | When is the game "exhausted", and does that end the round? | One condition, `drawable = 0`. It does **not** end the round. See §4.2.2. | §4.2 | End the round (rejected) | **Approved** (with clarification) |
 | **D-16b** | Penalty due, but fewer cards available | Draw all available cards, forgive the rest, clear the penalty, end the turn, and log the required vs drawn counts. See §4.2.3. | §4.2 | Carry the debt forward, or convert it to points (rejected) | **Approved** (with clarification) |
@@ -131,10 +131,11 @@ These follow from the confirmed rules, so they need no approval:
 | **D-18** | Direction of play | Clockwise, meaning ascending seat index, wrapping around. Eliminated players are skipped. | The rules require only a consistent direction. | — | **Approved** |
 | **D-19** | Length of skip chains | Unlimited. Each 8 counter moves the skip one seat on. In a 2-player game, an uncountered 8 means the person who played it plays again. | Follows from R-13. | — | **Approved** |
 | **D-20** | Top card after a penalty is accepted | The effect is cleared. The next player matches the 2 / A♠ / 8 normally by suit or value. Playing a fresh 2 on it starts a new penalty. | Effects trigger only when a card is played. | — | **Approved** |
-| **D-21** | The human is eliminated while bots remain | Offer a choice: **Watch** (bots play on, with animation) or **Skip to result** (simulated instantly). The final standings are recorded either way. | Good UX. It doesn't change the rules. | End the game immediately. | Proposed |
-| **D-22** | House-rule variants | **Not implemented in the MVP.** They could become optional settings later, if approved. | Keeps scope tight. Standard rules come first. | — | Proposed |
+| **D-21** | The human is eliminated while bots remain | The match enters a **typed pending-decision state**. The future UI offers **Watch** (bots play on visibly) or **Skip to Result** (the rest of the match is simulated at once). **Both must produce the same final standings and placements.** If the match ends in the same round, there is no pending decision. | Good UX. It doesn't change the rules. | (Rejected: end the game immediately.) | **Approved** (Phase 4 implements only the state and the resolution boundary; bots, simulation and UI come later) |
+| **D-22** | House-rule variants | **Excluded from the MVP.** No optional settings, escalating Ace penalty, playable drawn cards, other thresholds, other deal sizes or extra decks. | Keeps scope tight. Standard rules only. | — | **Approved** |
 | **D-23** | After dealing, **every** remaining card is a 2/J/A/7♥, so R-05's procedure can never produce a neutral card | **Re-deal**: gather all 52 cards, reshuffle with the game RNG and deal again. The Phase 2 engine detects this (`NO_NEUTRAL_STARTING_CARD`), and the Phase 3 game setup will loop until a deal succeeds. | Only possible with 6 players (10 cards remain and 13 cards are excluded). The probability is about 1.8 × 10⁻⁸, and it occurred 0 times in 200,000 seeded deals. Not covered by the official rules. | — | **Approved** |
 | **D-24** | Does accepting the **A♠** penalty end the turn? | **Yes**, exactly like the 2-stack (R-14a). This is a **project interpretation**: the official example only shows a 2-stack. | Same mechanism ("draw the penalty"). It was approved as part of the D-16b review, which ends the turn after any penalty draw. | Let the player also play after drawing (no basis). | **Approved** |
+| **D-25** *(added Phase 4)* | Final placement ranking | (1) The overall match winner (or every joint winner, D-12) is 1st. (2) Among eliminated players, being eliminated in a **later** round ranks higher. (3) Within the same elimination round, the **lower** cumulative score ranks higher. (4) Players tied on every applicable criterion **share** a placement, using competition ranking (1, 2, 2, 4 or 1, 1, 3). Seat order is never a tie-break. | The Phase 3A audit found D-21's "final standings" had no ranking rule. | — | **Approved** |
 
 ### 4.2 Draw-pile exhaustion (D-17, D-16a–D-16d). **APPROVED 22 Nov 2026**
 
@@ -246,8 +247,8 @@ These follow from the confirmed rules, so they need no approval:
 8. **Game winner and tie-breaks:**
    - If one player remains, they win (R-21).
    - If nobody would remain, the official fallback applies: "the player with the lowest total wins" (R-20).
-   - Equal lowest totals follow **D-12**, and protection precedence follows **D-13**. Both are **still proposed** and must be approved before the elimination phase. After a blocked round D-13's protection clause has nothing to protect, so R-20 applies directly.
-9. **Next round's starter:** fewest points this round (R-22). Ties follow **D-14** (proposed), and since there's no round winner, the earliest tied player clockwise from this round's starter.
+   - Equal lowest totals follow **D-12**, and protection precedence follows **D-13** (both approved). After a blocked round D-13's protection clause has nothing to protect, so R-20 applies directly.
+9. **Next round's starter:** fewest points this round (R-22). Ties follow **D-14** (approved), and since there's no round winner, the earliest tied player clockwise from this round's starter.
 
 #### 4.2.4a Phase 3 finding: a blocked round is unreachable in valid play
 
@@ -275,8 +276,8 @@ The single Phase 0 D-16 ("the lowest hand value wins the round") and its "pass c
 
 | Status (22 Nov 2026) | IDs |
 |---|---|
-| **Approved project decisions** | D-01, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-15, D-16a, D-16b, D-16c, D-16d, D-17, D-18, D-19, D-20, D-23, D-24 |
-| **Proposed, needed before a later phase** | D-14 (next-round starter); D-12, D-13 (game winner and ties); D-21 (human eliminated); D-22 (house rules) |
+| **Approved project decisions** | D-01, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-12, D-13, D-14, D-15, D-16a, D-16b, D-16c, D-16d, D-17, D-18, D-19, D-20, D-21, D-22, D-23, D-24, D-25 |
+| **Proposed, needed before a later phase** | None at present |
 | **Intentionally unused** | D-02, D-10, D-11. Drafted during Phase 0 research for questions the sources settled (R-08/R-14, R-10a/R-11a, §3) and dropped before publication. The gaps are kept so an ID never changes meaning |
 | **Withdrawn wording** | The Phase 0 single D-16 (now D-16a–d) |
 
