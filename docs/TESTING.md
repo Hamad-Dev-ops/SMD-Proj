@@ -20,6 +20,15 @@ npm run lint             # expo lint
 npm run check            # all three
 ```
 
+**Phase 5 suites (`tests/bots/`):**
+
+| Suite | Covers |
+|---|---|
+| `strategy.test.ts` | Legality property (300 bot-only rounds, every decision checked and applied); play over draw; shedding order; draw and pass; going out (including a final Jack); attack; Jack suit choice; ordinary card before a Jack; the 7♥ (cheap hand, opponent close, held, last resort); counters and accepts for 2-stacks, the A♠ and skips; refuses eliminated, out-of-turn and finished rounds; determinism and seeded tie-breaks; no mutation |
+| `runner.test.ts` | Complete matches for 2–6 players; multiple rounds with totals carried over; reproducibility; setup error; each limit returns `INCOMPLETE` (never a result); step-level legality; totals change only at round completion; human-turn and pending-decision stops; a completed match can't be advanced |
+| `watch-skip.test.ts` | 25 seeds reaching D-21. Watch and Skip have identical step sequences, totals, elimination order, round records, results and bot RNG state, and differ only in the recorded choice. Watch steps are displayable. Both refuse when nothing is pending |
+| `large-simulation.test.ts` | **1,000 matches** (200 per player count) with independent oracles after every turn (integrity, legality, clockwise turn progression, totals frozen mid-round) and every round (score recomputed from the hands, totals, D-13 elimination, D-14 starter, dealing, D-25 placements). Result: 1,000 complete, 0 failures, 0 incomplete. Takes about 60 s |
+
 **Phase 4 suites (`tests/engine/`):**
 
 | Suite | Covers |

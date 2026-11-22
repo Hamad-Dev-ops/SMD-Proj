@@ -4,7 +4,7 @@ A university SMD course project: an offline single-player **502** card game for 
 
 ## Current phase
 
-**Phases 0–4 are complete** (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
+**Phases 0–5 are complete** (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
 
 Decision status is in `docs/GAME_RULES.md` §4.3:
@@ -32,7 +32,8 @@ Implement only R-xx rules and approved D-xx decisions. Don't implement any mecha
 | 2 | Card domain: cards, seeded shuffle, dealing, card integrity | ✅ |
 | 3 | Core round engine: legal moves, turns, all special cards, penalties, exhaustion, blocked rounds, round-end state, simulations | ✅ |
 | 4 | Round scoring, cumulative totals, 502 elimination with protection, D-14 starter, placements (D-25), D-21 pending state, match simulations | ✅ |
-| later | Bot strategy (must prefer playing over drawing: audit M-1) · D-21 Watch/Skip runners · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
+| 5 | Bot decision engine (`src/bots/strategy.ts`), headless runner (`runner.ts`), D-21 Watch/Skip execution (`watch.ts`), 1,000-match simulation | ✅ |
+| later | Gameplay UI (React Native) · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
 
 At the end of each phase: summarise the changes, list the files, report test results honestly, then **stop and wait for approval**.
 

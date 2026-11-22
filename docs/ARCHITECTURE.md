@@ -304,6 +304,24 @@ User tap ─► Screen ─► GameContext.dispatch(action)
 
 ## 6. Bot design (rule-based)
 
+> **Implemented in Phase 5** in `src/bots/` (pure TypeScript, covered by the engine-purity lint rule). The implemented strategy, `strategy.ts › chooseBotAction`, replaces the sketch below:
+> 1. Under a pending effect, counter with the best-scoring counter card, or accept.
+> 2. On a normal turn, in order:
+>    1. Go out with the last card.
+>    2. Play the 7♥ if the rest of the hand is worth 35 points or less, or an opponent has 2 or fewer cards.
+>    3. If the next player has 2 or fewer cards, attack with a 2, the A♠ or an 8.
+>    4. Shed the ordinary card that maximises `points × 10 + same-suit cards kept`.
+>    5. Play a Jack, naming the suit with the most cards left, then the most points.
+>    6. Play the 7♥ as a last resort.
+>    7. Draw, or pass.
+>
+> **It never draws while a play exists** (audit M-1). The seeded RNG is used only to break exact ties.
+>
+> `runner.ts`: `AutoSession = { match, botRngState }`. `advanceSession` performs exactly one unit of progress: one bot action through `applyMatchAction`, `startNextRound`, or a D-21 resolution. `runSession` / `runMatch` run to completion with limits, returning `COMPLETE`, `INCOMPLETE` (with seed and diagnostics) or `ERROR`.
+>
+> `watch.ts`: `beginWatch` with `watchStep` (one `advanceSession` call each), or `skipToResult` (`runSession`). Both use the same function, policy and RNG stream, so they produce identical results (tested).
+
+
 The bot uses `getLegalActions(state, botId)`. This is the same function the human uses, so the bot can't produce an illegal move.
 
 1. **A penalty is pending.**
