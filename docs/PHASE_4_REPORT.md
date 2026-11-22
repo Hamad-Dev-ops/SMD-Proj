@@ -1,7 +1,7 @@
 # Phase 4 Report: Scoring, Elimination and Match Progression
 
 **Date:** 22 November 2026. **Baseline:** `5556a46` (Phase 3A audit). The working tree was clean on `main`.
-**Commits:** 4A `47877a7` · 4B `b50896b` · 4C (this report's commit; the hash is given in the hand-off message).
+**Commits:** 4A `47877a7` · 4B `b50896b` · 4C `35ab21c`.
 
 ## 1. Features implemented
 
@@ -32,7 +32,7 @@ The decisions approved in the Phase 4 brief (D-12, D-13, D-14 with its clarifica
 
 ## 3. Tests
 
-- **New:** 32 in scoring, 22 in standings, 8 in placements, 22 in match and 4 match-level simulation tests. That's **86 new tests**, for **311 in total, all passing** (20 suites). No existing test was changed or removed.
+- **New:** 32 in scoring, 22 in standings, 7 in placements, 21 in match and 4 match-level simulation tests. That's **86 new tests**, for **311 in total, all passing** (20 suites). No existing test was changed or removed.
 - **Type check** (`tsc --noEmit`, strict): 0 errors. **Lint:** 0 problems.
 - **Engine coverage:** 97.0% lines, 87.0% branches, 96.7% functions.
   - `placements.ts`: 100% lines.
