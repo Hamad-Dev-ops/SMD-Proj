@@ -232,10 +232,6 @@ export function gameReducer(state: GameStoreState, cmd: GameCommand): GameStoreS
 
 export const selectMatch = (s: GameStoreState): MatchState | null => s.game?.session.match ?? null;
 
-export function selectHuman(match: MatchState) {
-  return match.players.find((p) => p.isHuman) ?? null;
-}
-
 /** True when a bot should act next (game screen drives this with a delay). */
 export function botShouldAct(match: MatchState | null): boolean {
   return !!match && match.status === 'ROUND_IN_PROGRESS' && !isHumanTurn(match);

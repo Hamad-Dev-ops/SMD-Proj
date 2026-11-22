@@ -11,7 +11,6 @@ import {
   type MatchState,
   type PendingEffect,
   type RoundEndReason,
-  type Suit,
 } from '@/engine';
 
 export type NameOf = (playerId: string | null | undefined) => string;
@@ -77,10 +76,6 @@ export function pendingText(pending: PendingEffect | null, name: NameOf): string
     case 'SKIP':
       return `${name(pending.targetId)}: play an 8 or lose the turn`;
   }
-}
-
-export function suitLabel(suit: Suit): string {
-  return `${SUIT_SYMBOL[suit]} ${SUIT_NAME[suit]}`;
 }
 
 export function endReasonText(reason: RoundEndReason): string {
