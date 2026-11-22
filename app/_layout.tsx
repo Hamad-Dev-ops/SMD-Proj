@@ -1,16 +1,17 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { GameProvider } from '@/state/GameContext';
 import { colors } from '@/theme';
 
 /**
- * Root navigator: a single native stack. Suit selection is presented as a
- * transparent modal over the game table. Game screens disable the back
- * gesture/header-back where leaving mid-game must be explicit.
+ * Root navigator. The GameProvider lives above the stack so an active match
+ * survives navigation (and is also saved to storage for app restarts).
+ * In-game screens hide the back button; leaving the table is confirmed.
  */
 export default function RootLayout() {
   return (
-    <>
+    <GameProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -23,19 +24,10 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="setup" options={{ title: 'Game Setup' }} />
+        <Stack.Screen name="setup" options={{ title: 'New Game' }} />
         <Stack.Screen
           name="game"
-          options={{ title: 'Table', headerBackVisible: false, gestureEnabled: false }}
-        />
-        <Stack.Screen
-          name="suit-select"
-          options={{
-            presentation: 'transparentModal',
-            animation: 'fade',
-            headerShown: false,
-            contentStyle: { backgroundColor: 'transparent' },
-          }}
+          options={{ title: '502', headerBackVisible: false, gestureEnabled: false }}
         />
         <Stack.Screen
           name="round-results"
@@ -43,12 +35,11 @@ export default function RootLayout() {
         />
         <Stack.Screen
           name="final-results"
-          options={{ title: 'Final Results', headerBackVisible: false, gestureEnabled: false }}
+          options={{ title: 'Match Results', headerBackVisible: false, gestureEnabled: false }}
         />
-        <Stack.Screen name="history/index" options={{ title: 'Game History' }} />
-        <Stack.Screen name="rules" options={{ title: 'Rules' }} />
-        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+        <Stack.Screen name="history/index" options={{ title: 'Match History' }} />
+        <Stack.Screen name="rules" options={{ title: 'How to Play' }} />
       </Stack>
-    </>
+    </GameProvider>
   );
 }
