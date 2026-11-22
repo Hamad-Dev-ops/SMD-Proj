@@ -4,7 +4,7 @@ A university SMD course project: an offline single-player **502** card game for 
 
 ## Current phase
 
-**Phases 0–7 are complete** (6 and 7 were done together; see `docs/PHASE_6_7_REPORT.md`) (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
+**Phases 0–10 are complete** (8: stabilization, 9: release audit, 10: submission package in `docs/submission/`). Android device testing, screenshots and the gameplay recording are still manual tasks for the student (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
 
 Decision status is in `docs/GAME_RULES.md` §4.3:
