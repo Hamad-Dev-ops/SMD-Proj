@@ -20,11 +20,9 @@ import {
   type Suit,
 } from '@/engine';
 import { nameLookup, pendingText } from '@/game/eventText';
+import { ROUND_END_PAUSE_MS } from '@/state/config';
 import { useBotTurns, useGame } from '@/state/GameContext';
 import { colors, radius, spacing } from '@/theme';
-
-/** Pause so the last play of a round is visible before the results screen. */
-const ROUND_END_PAUSE_MS = 1200;
 
 export default function GameScreen() {
   const { state, dispatch, botDelayMs } = useGame();

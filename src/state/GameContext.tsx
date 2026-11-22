@@ -21,6 +21,8 @@ import {
 import { clearActiveGame, loadActiveGame, saveActiveGame } from '@/services/activeGameStore';
 import { buildHistoryRecord, saveMatchRecord } from '@/services/historyStore';
 
+import { BOT_DELAY_MS } from './config';
+
 import {
   botShouldAct,
   gameReducer,
@@ -58,7 +60,7 @@ const freshSeed = () => ((Date.now() & 0x7fffffff) ^ (++seedCounter * 0x9e3779b1
 
 export function GameProvider({
   children,
-  botDelayMs = 700,
+  botDelayMs = BOT_DELAY_MS,
   persist = true,
   initialState = initialGameStoreState,
 }: GameProviderProps) {

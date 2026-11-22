@@ -38,6 +38,7 @@ export default function RootLayout() {
           options={{ title: 'Match Results', headerBackVisible: false, gestureEnabled: false }}
         />
         <Stack.Screen name="history/index" options={{ title: 'Match History' }} />
+        <Stack.Screen name="history/[id]" options={{ title: 'Match Details' }} />
         <Stack.Screen name="rules" options={{ title: 'How to Play' }} />
       </Stack>
     </GameProvider>

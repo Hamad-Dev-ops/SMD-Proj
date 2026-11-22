@@ -258,6 +258,25 @@ type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleVio
 
 **D-21 boundary.** `HumanEliminationChoice = 'WATCH' | 'SKIP_TO_RESULT'` is recorded as `humanEliminationChoice`. It is presentation metadata only: the rules, dealing and scoring don't read it, so both choices produce identical standings, and this is tested. Bot play, visible watching and headless simulation are later phases.
 
+### 3.4 Implemented in Phases 6–7 (application layer)
+
+| Area | Files | Notes |
+|---|---|---|
+| Routes | `app/_layout.tsx`, `index` (Home), `setup` (New Game), `game` (table), `round-results`, `final-results`, `history/index`, `history/[id]`, `rules` | The `settings` and `suit-select` placeholders were removed. The suit picker is now a modal inside the table screen |
+| State | `src/state/gameStore.ts` (pure reducer), `GameContext.tsx` (provider and effects), `config.ts` (pacing) | `GameProvider` wraps the router, so a match survives navigation |
+| Persistence | `src/services/storage.ts`, `historyStore.ts`, `activeGameStore.ts` | Keys `502cb.history.v1` and `502cb.active.v1`. History holds small summaries only |
+| Components | `cards/PlayingCard`, `game/{PlayerSeat,Hand,TableCenter,EventFeed,SuitPickerModal}`, `ui/ConfirmDialog` | Presentational. Legality comes from the engine |
+| Presentation helpers | `src/game/eventText.ts`, `format.ts`, `routes.ts` | Text only; no rules |
+
+**Data flow:**
+- **Human actions.** Taps → `HUMAN_ACTION` → `applyMatchAction`.
+- **Bot turns.** `useBotTurns` → `BOT_STEP` → `advanceSession`. These are the same functions the Phase 5 Watch/Skip runners use.
+- **Rounds.** At round end the table moves to `round-results`. From there:
+  - `NEXT_ROUND` → `advanceSession` → `startNextRound`;
+  - `WATCH` → `beginWatch`;
+  - `SKIP` → `skipToResult`.
+- **Saving.** When `MATCH_COMPLETE` is reached, the provider builds a `MatchHistoryRecord` and saves it once.
+
 ## 4. Engine responsibility split
 
 | Responsibility | Module | Notes |

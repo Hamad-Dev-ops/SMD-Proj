@@ -20,6 +20,22 @@ npm run lint             # expo lint
 npm run check            # all three
 ```
 
+**Phases 6–7 suites:**
+
+| Suite | Covers |
+|---|---|
+| `tests/state/gameStore.test.ts` | Reducer integration against the real engine and bots: start, invalid setup, fresh restart, legal and illegal plays, draw, out-of-turn, Jack suit, 2 and A♠ penalties, 8 skip answered by the bot, 7♥ round end with scoring, BOT_STEP semantics, NEXT_ROUND (D-14), and a full match to placements |
+| `tests/screens/setup.test.tsx` | Count of 2–6 including the human, name validation, starting a real match |
+| `tests/screens/game.test.tsx` | Table rendering, select-then-play, bot reply, unplayable hint, draw, Jack suit picker and cancel, penalty banner and Take, skip, 7♥ → results, leave confirmation, empty state |
+| `tests/screens/results.test.tsx` | Round breakdown, eliminations, protection badge, next round; D-21 Watch and Skip; Watch-mode table; Watch equals Skip; final placements; Play Again resets; Home clears |
+| `tests/screens/history.test.tsx` | Empty, list, open, damaged data, storage unavailable, clear, detail read-only, unknown id |
+| `tests/services/historyStore.test.ts` | Save and load, ordering, duplicate prevention, corrupt data with backup, invalid entries, old records missing fields, read and write failures, building a record from a real match |
+| `tests/services/persistence-flow.test.tsx` | Active-game round trip and validation, resume after a "restart", autosave, history saved exactly once across rerenders and remounts, a failed save keeping the result |
+| `tests/e2e/full-match.test.tsx` | **Acceptance run through the real app**: Home → setup (2 players) → a whole match played by tapping → results → final standings → Home → History → detail → restart → history still present |
+| `tests/navigation.test.tsx` | Static routes open, Home buttons, setup → table |
+
+Results: **407/407 tests pass** (31 suites, about 80 s). Type check and lint are clean.
+
 **Phase 5 suites (`tests/bots/`):**
 
 | Suite | Covers |

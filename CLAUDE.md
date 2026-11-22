@@ -4,7 +4,7 @@ A university SMD course project: an offline single-player **502** card game for 
 
 ## Current phase
 
-**Phases 0–5 are complete** (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
+**Phases 0–7 are complete** (6 and 7 were done together; see `docs/PHASE_6_7_REPORT.md`) (reports in `docs/PHASE_N_REPORT.md`, plus `PHASE_3A_AUDIT_REPORT.md`). **The next phase has NOT been approved.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
 
 Decision status is in `docs/GAME_RULES.md` §4.3:
@@ -33,7 +33,8 @@ Implement only R-xx rules and approved D-xx decisions. Don't implement any mecha
 | 3 | Core round engine: legal moves, turns, all special cards, penalties, exhaustion, blocked rounds, round-end state, simulations | ✅ |
 | 4 | Round scoring, cumulative totals, 502 elimination with protection, D-14 starter, placements (D-25), D-21 pending state, match simulations | ✅ |
 | 5 | Bot decision engine (`src/bots/strategy.ts`), headless runner (`runner.ts`), D-21 Watch/Skip execution (`watch.ts`), 1,000-match simulation | ✅ |
-| later | Gameplay UI (React Native) · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
+| 6 + 7 | Playable app: setup, table, bot turns, results, Watch/Skip, replay, local history and resume (AsyncStorage) | ✅ |
+| later | (none scheduled) · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
 
 At the end of each phase: summarise the changes, list the files, report test results honestly, then **stop and wait for approval**.
 
@@ -60,6 +61,13 @@ At the end of each phase: summarise the changes, list the files, report test res
 - State changes only via `engine.applyAction` through `GameContext`'s reducer.
 - Bots must choose only from `getLegalActions`. They may read public info only (card counts, top card, scores), never opponents' hands.
 - Gameplay must never depend on Firebase or the network.
+
+## App layer (Phases 6–7)
+
+- `src/state/gameStore.ts` is a **pure reducer** (`START`, `HUMAN_ACTION`, `BOT_STEP`, `NEXT_ROUND`, `WATCH`, `SKIP`, `RESTORE`, `CLEAR`) that only calls engine and bot APIs. `GameContext.tsx` owns the side effects: restore and autosave of the active game, saving the history record once per match id, and bot pacing (`useBotTurns`).
+- Screens read legality only from `getLegalActions`. They never decide rules or compute scores.
+- `src/services/` (`storage.ts`, `historyStore.ts`, `activeGameStore.ts`): AsyncStorage calls never throw, loaded data is validated, and history saves are idempotent.
+- UI pacing lives in `src/state/config.ts`. Tests mock it to 0. Note that `renderRouter` installs Jest **fake timers**, so advance them in router-based tests.
 
 ## Coding standards
 
