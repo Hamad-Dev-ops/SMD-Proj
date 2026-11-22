@@ -12,28 +12,56 @@ import { makeState, type StateSpec } from '../engine/helpers';
 
 const NAMES = ['You', 'Ava', 'Rafi', 'Noor', 'Theo', 'Mina'];
 
-/** Wrap a round-1 state (players P0…, P0 human) in a valid match with all totals at 0. */
-export function gameFromRound(round: RoundInProgressState, botSeed = 1): ActiveGame {
+/**
+ * Wrap a hand-built round (players P0…, P0 human) in a valid match.
+ * Without `totals` it is round 1 with every total at 0. With `totals`, it is
+ * round 2 and a synthetic round-1 record gives each player that total.
+ */
+export function gameFromRound(
+  round: RoundInProgressState,
+  botSeed = 1,
+  totals?: number[],
+): ActiveGame {
+  const roundNumber = totals ? 2 : 1;
   const named = {
     ...round,
+    roundNumber,
     players: round.players.map((p, i) => ({ ...p, name: NAMES[i]! })),
   };
-  const players: MatchPlayer[] = named.players.map((p) => ({
+  const players: MatchPlayer[] = named.players.map((p, i) => ({
     id: p.id,
     name: p.name,
     isHuman: p.isHuman,
     seat: p.seat,
-    cumulativeScore: 0,
-    eliminated: p.eliminated,
-    eliminatedInRound: p.eliminated ? 0 : null,
+    cumulativeScore: totals?.[i] ?? 0,
+    eliminated: false,
+    eliminatedInRound: null,
   }));
   const match: MatchInProgress = {
     status: 'ROUND_IN_PROGRESS',
     players,
-    roundNumber: 1,
+    roundNumber,
     round: named,
     roundStarterId: named.currentPlayerId,
-    rounds: [],
+    rounds: totals
+      ? [
+          {
+            roundNumber: 1,
+            starterId: 'P0',
+            reason: 'EMPTIED_HAND',
+            winnerId: 'P0',
+            scores: players.map((p) => ({
+              playerId: p.id,
+              points: p.cumulativeScore,
+              cardIds: [],
+              totalBefore: 0,
+              totalAfter: p.cumulativeScore,
+            })),
+            eliminatedIds: [],
+            protectedWinnerId: null,
+          },
+        ]
+      : [],
     humanEliminationChoice: null,
   };
   const report = validateMatchState(match);
@@ -49,5 +77,6 @@ export function gameFromRound(round: RoundInProgressState, botSeed = 1): ActiveG
   };
 }
 
-export const gameFrom = (spec: StateSpec) => gameFromRound(makeState(spec));
+export const gameFrom = (spec: StateSpec, totals?: number[]) =>
+  gameFromRound(makeState(spec), 1, totals);
 export const storeWith = (game: ActiveGame): GameStoreState => ({ game, error: null });
