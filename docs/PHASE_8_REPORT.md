@@ -26,7 +26,7 @@ To keep the environment unchanged, I didn't download a system image (about 1.5 G
 
 | Check | Baseline | After Phase 8 |
 |---|---|---|
-| Jest | 407 / 407 (31 suites) | **416 / 416 (33 suites)**: +9 regression tests, no regressions |
+| Jest | 407 / 407 (31 suites) | **418 / 418 (33 suites)**: +11 regression tests, no regressions |
 | `tsc --noEmit` | 0 errors | 0 errors |
 | `expo lint` | 0 problems | 0 problems |
 | `expo-doctor` | 20/20 | 20/20 |
@@ -41,7 +41,7 @@ All four were found by code inspection and layout arithmetic against common Andr
 | # | Problem | Files | Fix | Regression test | Commit |
 |---|---|---|---|---|---|
 | 1 | **The table clipped its controls on small screens.** It used a non-scrolling `Screen`. On a 360×640 dp phone (about 560 dp below the header), the seats, the centre (minimum 200 dp), the feed and the hand area (about 245 dp) add up to more than 630 dp, so the action buttons and "Leave table" were cut off | `src/components/ui/Screen.tsx`, `app/game.tsx` | Scrollable screens use `flexGrow: 1` content, so they fill tall screens and scroll on short ones. The table now scrolls. The centre minimum is 170 dp | `game.test.tsx` "small-screen layout" | `817af01` |
-| 2 | **Hand cards became too narrow to tap.** The overlap was capped at 55% of the card width, so with 15 or more cards on 360 dp only about 26 dp of each card showed | `src/components/game/Hand.tsx` | Overlap capped so at least 36 dp of every card is visible (`handLayout()`). Larger hands scroll | `tests/components/Hand.test.ts` (6) | `d9a8adc` |
+| 2 | **Hand cards became too narrow to tap.** The overlap was capped at 55% of the card width, so with 15 or more cards on 360 dp only about 26 dp of each card showed | `src/components/game/Hand.tsx` | Overlap capped so at least 36 dp of every card is visible (`handLayout()`). Larger hands scroll | `tests/components/Hand.test.ts` (7) | `d9a8adc` |
 | 3 | **The first tap with the keyboard open was swallowed.** Scrollable screens defaulted to `keyboardShouldPersistTaps="never"`, so on New Game a button tap while editing a name only closed the keyboard | `Screen.tsx` | `keyboardShouldPersistTaps="handled"` | `setup.test.tsx` | `a71caaa` |
 | 4 | **The Android status bar wasn't dimmed behind modals.** Transparent modals don't draw under the status bar without `statusBarTranslucent` | `SuitPickerModal.tsx`, `ConfirmDialog.tsx` | `statusBarTranslucent`, plus testIDs | `tests/components/modals.test.tsx` (2, which also check that Android back closes each modal) | `aec1b99` |
 
