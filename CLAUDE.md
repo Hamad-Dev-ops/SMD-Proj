@@ -4,38 +4,34 @@ A university SMD course project: an offline single-player **502** card game for 
 
 ## Current phase
 
-**Phases 1 (Expo foundation) and 2 (card domain) are complete. See `docs/PHASE_1_REPORT.md` and `docs/PHASE_2_REPORT.md`.**
+**Phases 0–3 are complete** (reports in `docs/PHASE_N_REPORT.md`). **Phase 4 has NOT been approved.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
-**Phase 3 has NOT started. It is waiting for the student's final go-ahead.** Decision status is in `docs/GAME_RULES.md` §4.3:
+
+Decision status is in `docs/GAME_RULES.md` §4.3:
 - **Official rules:** the R-xx entries (from the website).
-- **Approved project decisions:** D-01, D-03–D-08, D-15, D-16a–D-16d, D-17, D-18, D-23, D-24.
-- **Proposed (later phases, NOT approved):** D-09, D-12, D-13, D-14, D-19, D-20, D-21, D-22.
+- **Approved project decisions:** D-01, D-03–D-09, D-15, D-16a–D-16d, D-17, D-18, D-19, D-20, D-23, D-24.
+- **Proposed (later phases, NOT approved):** D-12, D-13, D-14, D-21, D-22.
 
 Implement only R-xx rules and approved D-xx decisions. Don't implement any mechanic that depends on a proposed decision.
 
 **Exhaustion terms (D-16/D-17) use these exact names in code:**
-- `drawable = drawPile.length + max(0, discardPile.length − 1)`.
+- `drawable = drawPile.length + max(0, discardPile.length − 1)` (`drawableCountOf`).
 - `consecutiveNoProgressCount`: never `passCounter` or `consecutivePasses`.
   - **+1** on PASS or a zero-card penalty acceptance.
   - **Reset to 0** on any card played or at least one card drawn.
   - **Unchanged** on a skip acceptance.
-- When it equals the number of active players, the round ends with `endReason: 'BLOCKED'` and `winnerId: null`.
+- When it equals the number of active players, the round ends with outcome `{ reason: 'BLOCKED', winnerId: null }`. This is provably unreachable in valid play (GAME_RULES §4.2.4a) and exists as a defensive guarantee.
 - Every penalty draw logs `PENALTY_DRAWN { required, drawn, forgiven }`.
 
 ## Phase workflow
 
-| Phase | Scope |
-|---|---|
-| 0 | Discovery, rule verification, planning docs ✅ |
-| 1 | `git init`, Expo TS project, tooling (lint, Jest), theme tokens, navigation skeleton with placeholder screens. Runs in Expo Go |
-| 2 | Pure game engine + unit tests (TDD) |
-| 3 | Bot opponents + simulation tests |
-| 4 | Game state context + main game UI (table, hand, piles, suit picker) |
-| 5 | Round/final results, elimination flow, replay |
-| 6 | Local persistence (settings, history), Rules and Settings screens |
-| 7 | Animations, polish, accessibility pass |
-| 8 | Firebase bonus (cloud history) |
-| 9 | Hardening, APK build, final documentation |
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Discovery, rule verification, planning docs | ✅ |
+| 1 | Expo SDK 58 foundation, tooling, theme, navigation with placeholder screens | ✅ |
+| 2 | Card domain: cards, seeded shuffle, dealing, card integrity | ✅ |
+| 3 | Core round engine: legal moves, turns, all special cards, penalties, exhaustion, blocked rounds, round-end state, simulations | ✅ |
+| later | Round scoring, cumulative totals, elimination, next-round starter, game winner (D-12–D-14) · bot strategy · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
 
 At the end of each phase: summarise the changes, list the files, report test results honestly, then **stop and wait for approval**.
 
@@ -71,7 +67,8 @@ At the end of each phase: summarise the changes, list the files, report test res
 - Keep screens thin and put logic in the engine, state or services layers.
 - Every interactive element needs an `accessibilityLabel` and a touch target of at least 44 dp.
 - Service calls return typed results and never throw into the UI.
-- Tests: Jest (`jest-expo`) and React Native Testing Library. Run `assertInvariants` after every engine action in tests.
+- Tests: Jest (`jest-expo`) and React Native Testing Library. Engine tests build exact states with `makeState` and apply actions with `act` (`tests/engine/helpers.ts`), which asserts `validateGameState` after every action.
+- Engine API: `createInitialRound(setup, seed)` and `applyAction(state, action)` return `Result`. Legality comes only from `checkAction` / `getLegalActions` (`src/engine/rules.ts`).
 
 ## Commands
 

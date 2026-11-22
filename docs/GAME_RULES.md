@@ -1,8 +1,8 @@
 # 502 Card Battle — Verified Game Rules
 
 > **Status (updated 22 Nov 2026, second Phase 3 review):**
-> - **Approved:** D-01, D-03, D-04, D-05–D-08, D-15, D-16a–D-16d, D-17, D-18, D-23, D-24.
-> - **Still proposed (later phases):** D-09, D-12, D-13, D-14, D-19, D-20, D-21, D-22.
+> - **Approved:** D-01, D-03–D-09, D-15, D-16a–D-16d, D-17, D-18, D-19, D-20, D-23, D-24 (D-09, D-19 and D-20 approved with the Phase 3 go-ahead).
+> - **Still proposed (later phases):** D-12, D-13, D-14, D-21, D-22.
 > - The full register is §4.3.
 >
 > Research date: 22 November 2026, re-checked for §4.2 the same day. The official `/rules` page states "Updated 6 November 2026".
@@ -59,7 +59,7 @@ Quoted text below is short and exact. Everything else paraphrases the source.
 | R-12 | Ace penalty size | "The penalty stays at 5; it never grows." An escalating 5/10/15 Ace penalty is a house variant only. | [R], [F], [H] | Confirmed |
 | R-12a | Other Aces | A♥/A♦/A♣ have no effect on their own. Their only power is passing a pending A♠ penalty. | [R] | Confirmed |
 | R-13 | 8 skip | "The next player is skipped." They may counter with their own 8 and "the skip moves to the player after them". Otherwise "they lose their turn but do not draw". | [R], [F], [H] | Confirmed |
-| R-13a | Skip chains | No limit is stated. Chaining follows from the counter rule. | [R] | Inferred (D-19, proposed) |
+| R-13a | Skip chains | No limit is stated. Chaining follows from the counter rule. | [R] | Inferred. **D-19, approved** |
 | R-14 | Penalty restrictions | "When a 2-penalty, an Ace-penalty or a skip is waiting for you, normal play is paused. You may only answer with the matching card type (a 2, an Ace or an 8) or accept the penalty." Jacks and the 7♥ cannot cancel a penalty. Cancelling with wild cards is a house variant, and the site recommends against it. | [R], [F], [H] | Confirmed. This also rules out the 7♥ under a pending **skip**. |
 | **R-14a** *(added in the Phase 3 review)* | Accepting a draw penalty ends the turn | Worked example: "Hina now owes 4 cards. She has no 2, so she draws 4 and her turn ends." Play then moves to the next player. | [R] (example round) | **Confirmed** for a 2-stack only. **For the A♠ penalty, it's a project interpretation (D-24, approved).** No official sentence states it. |
 | R-15 | Turn order | "Play always moves in the same direction around the table." "502 has no reverse card." | [R] | Confirmed. Clockwise: **D-18, approved**. |
@@ -74,7 +74,7 @@ Quoted text below is short and exact. Everything else paraphrases the source.
 | R-22 | Next-round starter | "The player who collected the fewest points in the previous round goes first, so the last round's winner always starts." [F] says "normally" the previous winner. First round: "the first player to join the table starts". | [R], [F] | Confirmed in principle. Round 1: **D-15, approved**. Ties and the 7♥ case: D-14 (proposed). |
 | R-23 | New round | Fresh shuffle of the full 52-card deck. Deal 7 to each **remaining** player. Neutral starting card. | [R] | Confirmed |
 | R-24 | Draw-pile exhaustion | "If the draw pile runs out, every card in the discard pile except the top card is shuffled to become the new draw pile." This is the **only** sentence on any page about running out. [H] adds that with 6 players "the draw pile is tiny, so it is reshuffled often". | [R], [H] | The recycling procedure is Confirmed. Its timing, a shortfall, nothing left to draw, and blocking are **not stated anywhere**. They're resolved by project decisions **D-17, D-16a–d (approved)**: see §4.2. |
-| R-25 | Pending penalty when someone goes out on an ordinary card | Not addressed. | — | Inferred impossible (D-09, proposed) |
+| R-25 | Pending penalty when someone goes out on an ordinary card | Not addressed. | — | Inferred impossible. **D-09, approved**; enforced by the validator |
 | R-26 | Misplays | Only a face-to-face tip: take the card back and draw 1. | [H] | Not applicable. The app blocks illegal moves. |
 
 ### 2.1 Assumptions from the original proposal that the sources contradict
@@ -99,7 +99,7 @@ These follow from the confirmed rules, so they need no approval:
 - **Counter cards always match.** A 2 played on a 2, an Ace on an Ace, and an 8 on an 8 all match by value. Countering needs no special matching rule.
 - **The A♠ is a normal card for matching.** It can be played on any Spade or any Ace (R-06) and triggers the 5-card penalty. "Any **other** Ace" means the A♠ cannot pass itself. There is only one A♠, so this never comes up.
 - **Total cards are conserved.** The draw pile, discard pile and all hands always add up to exactly 52 unique cards.
-- **Every officially defined round ending has a winner** (R-16): the player who goes out, or who plays the 7♥. The only exception is the project-specific `BLOCKED` round (D-16d, approved, §4.2), which has **no** round winner.
+- **Every officially defined round ending has a winner** (R-16): the player who goes out, or who plays the 7♥. The only exception is the project-specific `BLOCKED` round (D-16d, approved, §4.2), which has **no** round winner. It is provably unreachable in valid play (§4.2.4a) and exists only as a defensive guarantee.
 - **A penalty or skip is always created by a play, and a play always leaves ≥ 2 cards in the discard pile.** So at the moment any penalty becomes due, at least one card is drawable (§4.2.3).
 - **A wild card is always playable when no penalty is pending.** A player holding a Jack or the 7♥ therefore always has a legal play on a normal turn.
 
@@ -118,7 +118,7 @@ These follow from the confirmed rules, so they need no approval:
 | **D-06** | Final card is an 8 | The round ends at once. The skip has no effect. | Same reason. | — | **Approved** |
 | **D-07** | Final 2 played on an existing 2-stack | The next player draws the **full accumulated total** (e.g. 4 or 6) with no chance to answer, then the round is scored. *(A final 2 with no stack, or a final A♠, is already covered by R-16a, which is confirmed.)* | Consistent with R-10 and R-16a. | — | **Approved** |
 | **D-08** | Final card is an Ace passing a pending A♠ penalty | The next player draws **5** with no chance to answer, then the round is scored. | A passed penalty must land, as in R-16a. | — | **Approved** |
-| **D-09** | Penalty pending when someone goes out on an ordinary card | **Cannot happen.** Under a pending penalty, only the matching counter is legal (R-14). | Follows from the confirmed rules, and the engine enforces it. | — | Proposed |
+| **D-09** | Penalty pending when someone goes out on an ordinary card | **Cannot happen.** Under a pending penalty, only the matching counter is legal (R-14). | Follows from the confirmed rules, and the engine enforces it. | — | **Approved** |
 | **D-12** | Everyone crosses 502 and the lowest totals tie | **Joint winners** (recorded as a shared win). | Fair and simple. No official rule exists. | The round winner wins, or the earlier seat wins. | Proposed |
 | **D-13** | Round-winner protection vs the "lowest total wins" tie-break | **Protection takes precedence.** The round winner is never eliminated that round. If they are the only player left, they win the game. The tie-break applies only if no protected player remains. | Protection is stated in four places ([R], [F], [H], [C]). Every *officially defined* round ending has a winner, so the tie-break only matters after a round with no winner, i.e. the blocked round proposed in D-16d. | Apply the tie-break first, so the lowest total wins even over a protected winner. | Proposed |
 | **D-14** | Starter of the next round when several players tie on fewest round points, or when the 7♥ winner did not score fewest | The **active player with the fewest points scored in the previous round** starts. Ties go to the **round winner** if they are among the tied players. Otherwise the earliest tied player in turn order after the previous round's starter starts. | Follows [R]'s primary rule literally. | The round winner always starts. | Proposed |
@@ -129,8 +129,8 @@ These follow from the confirmed rules, so they need no approval:
 | **D-16d** | Nobody can make progress | A `BLOCKED` round with no round winner and no protection. Every active hand is scored, and cumulative scoring and elimination apply normally. See §4.2.4. | §4.2 | Lowest hand "wins" (Option B, rejected) | **Approved** (Option A) |
 | **D-17** | When does recycling happen? | Lazily, whenever a card is needed and the draw pile is empty (including partway through a penalty). The active suit, pending penalty and current turn are preserved. See §4.2.1. | §4.2 | Eager reshuffle (rejected) | **Approved** |
 | **D-18** | Direction of play | Clockwise, meaning ascending seat index, wrapping around. Eliminated players are skipped. | The rules require only a consistent direction. | — | **Approved** |
-| **D-19** | Length of skip chains | Unlimited. Each 8 counter moves the skip one seat on. In a 2-player game, an uncountered 8 means the person who played it plays again. | Follows from R-13. | — | Proposed |
-| **D-20** | Top card after a penalty is accepted | The effect is cleared. The next player matches the 2 / A♠ / 8 normally by suit or value. Playing a fresh 2 on it starts a new penalty. | Effects trigger only when a card is played. | — | Proposed |
+| **D-19** | Length of skip chains | Unlimited. Each 8 counter moves the skip one seat on. In a 2-player game, an uncountered 8 means the person who played it plays again. | Follows from R-13. | — | **Approved** |
+| **D-20** | Top card after a penalty is accepted | The effect is cleared. The next player matches the 2 / A♠ / 8 normally by suit or value. Playing a fresh 2 on it starts a new penalty. | Effects trigger only when a card is played. | — | **Approved** |
 | **D-21** | The human is eliminated while bots remain | Offer a choice: **Watch** (bots play on, with animation) or **Skip to result** (simulated instantly). The final standings are recorded either way. | Good UX. It doesn't change the rules. | End the game immediately. | Proposed |
 | **D-22** | House-rule variants | **Not implemented in the MVP.** They could become optional settings later, if approved. | Keeps scope tight. Standard rules come first. | — | Proposed |
 | **D-23** | After dealing, **every** remaining card is a 2/J/A/7♥, so R-05's procedure can never produce a neutral card | **Re-deal**: gather all 52 cards, reshuffle with the game RNG and deal again. The Phase 2 engine detects this (`NO_NEUTRAL_STARTING_CARD`), and the Phase 3 game setup will loop until a deal succeeds. | Only possible with 6 players (10 cards remain and 13 cards are excluded). The probability is about 1.8 × 10⁻⁸, and it occurred 0 times in 200,000 seeded deals. Not covered by the official rules. | — | **Approved** |
@@ -249,6 +249,22 @@ These follow from the confirmed rules, so they need no approval:
    - Equal lowest totals follow **D-12**, and protection precedence follows **D-13**. Both are **still proposed** and must be approved before the elimination phase. After a blocked round D-13's protection clause has nothing to protect, so R-20 applies directly.
 9. **Next round's starter:** fewest points this round (R-22). Ties follow **D-14** (proposed), and since there's no round winner, the earliest tied player clockwise from this round's starter.
 
+#### 4.2.4a Phase 3 finding: a blocked round is unreachable in valid play
+
+While implementing D-16d, I found that the threshold can never actually be reached from a legitimately dealt game. The proof:
+
+1. A PASS requires `drawable = 0`. That means the draw pile is empty and the discard pile is only its top card T, so **all 51 other cards are in active players' hands**. Eliminated players hold none.
+2. If no Jack suit is active, the 12 other cards of T's suit are among those 51. If a Jack suit X is active, at least 12 cards of suit X are. Either way, **some active player holds a legal card**.
+3. That player can't pass under D-16c's forced-play rule. When their turn comes they must play, which resets the counter before it reaches A.
+4. A zero-card penalty acceptance is unreachable too (§4.2.2).
+
+So `consecutiveNoProgressCount` can rise only to at most A − 1 in real games, and `BLOCKED` never occurs. The 3,000-round Phase 3 simulation confirms this: 0 blocked rounds and 0 diagnostics, against 182 PASS actions and 551 shortfalls.
+
+**What this means.**
+- D-16d stays implemented exactly as approved, as a defensive guarantee that the engine can never loop with no progress.
+- Its unit tests construct states with the counter pre-set, for example to A − 1. This is the only way to reach the threshold, and such states still satisfy every state invariant.
+- No rule changed. Scoring a blocked round (a later phase) still has to be built, but it will only ever run for constructed or corrupted states.
+
 #### 4.2.5 Phase 0 wording replaced
 
 The single Phase 0 D-16 ("the lowest hand value wins the round") and its "pass counter" were **withdrawn**. `consecutiveNoProgressCount` replaces `consecutivePasses`/`passCounter` everywhere.
@@ -259,8 +275,8 @@ The single Phase 0 D-16 ("the lowest hand value wins the round") and its "pass c
 
 | Status (22 Nov 2026) | IDs |
 |---|---|
-| **Approved project decisions** | D-01, D-03, D-04, D-05, D-06, D-07, D-08, D-15, D-16a, D-16b, D-16c, D-16d, D-17, D-18, D-23, D-24 |
-| **Proposed, needed before a later phase** | D-09, D-19, D-20 (special-card effects); D-14 (next-round starter); D-12, D-13 (game winner and ties); D-21 (human eliminated); D-22 (house rules) |
+| **Approved project decisions** | D-01, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-15, D-16a, D-16b, D-16c, D-16d, D-17, D-18, D-19, D-20, D-23, D-24 |
+| **Proposed, needed before a later phase** | D-14 (next-round starter); D-12, D-13 (game winner and ties); D-21 (human eliminated); D-22 (house rules) |
 | **Intentionally unused** | D-02, D-10, D-11. Drafted during Phase 0 research for questions the sources settled (R-08/R-14, R-10a/R-11a, §3) and dropped before publication. The gaps are kept so an ID never changes meaning |
 | **Withdrawn wording** | The Phase 0 single D-16 (now D-16a–d) |
 
@@ -272,7 +288,8 @@ The single Phase 0 D-16 ("the lowest hand value wins the round") and its "pass c
 5. D-01 originally said "penalty or skip". The skip case is covered by R-14 (confirmed), so D-01 now covers only 2-stack and A♠ penalties.
 6. "Every round has a winner" was reworded to "every *officially defined* round ending has a winner".
 7. Accepting a penalty ends the turn: this is now sourced (R-14a) for 2-stacks, and labelled a project interpretation (D-24) for the A♠.
-8. **The D-16c approval message contained two different counter rules.** One bullet said a zero-card penalty acceptance "does not increment" the counter. The detailed counter rules said to increment it and count it as a no-progress turn. **The detailed rules were followed (+1).** Because this event is provably unreachable (§4.2.2), the two readings produce identical games. The student may confirm the wording.
+8. **The D-16c approval message contained two different counter rules.** One bullet said a zero-card penalty acceptance "does not increment" the counter. The detailed counter rules said to increment it and count it as a no-progress turn. **The detailed rules were followed (+1).** Because this event is provably unreachable (§4.2.2), the two readings produce identical games. **Confirmed by the student in the Phase 3 brief: increment (+1).**
+9. **Phase 3:** D-09, D-19 and D-20 were approved. It was also proved and simulated that a `BLOCKED` round is unreachable in valid play (§4.2.4a). It remains as defensive behaviour.
 
 ---
 
@@ -318,7 +335,7 @@ After a card is played (counter ← 0):
                          round ends, player wins (0).                             [R-16, R-17]
   else apply effect: 2 → DRAW(+2); A♠ → ACE(5); other Ace on ACE → pass on;
        8 → SKIP; Jack → set activeSuit;                                           [R-08…R-13]
-       skip-chain length (proposed D-19); effect clears after accept (proposed D-20)
+       skip chains unlimited [D-19]; effect clears after accept, top matched normally [D-20]
        any non-Jack play clears activeSuit;                                       [D-03]
        advance clockwise past eliminated players.                                 [D-18]
 ```

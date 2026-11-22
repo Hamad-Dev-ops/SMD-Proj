@@ -196,6 +196,42 @@ type ActionResult = { ok: true; state: GameState } | { ok: false; error: RuleVio
 
 **Scoring values (R-17) are deliberately not in `cards.ts` yet.** They belong with scoring (`scoring.ts`), which is out of scope for Phase 2.
 
+### 3.2 Implemented in Phase 3 (core round engine)
+
+> **The Phase 3 code replaces the conceptual model in §3** where they differ: `state.ts` is authoritative. Main differences: `pending` (not `pendingEffect`), `outcome` (not a separate `RoundResult`), one `GameState` union per round, and scoring fields deferred.
+
+| File | Responsibility |
+|---|---|
+| `state.ts` | Types only. `Player`, `PendingTwoStack` / `PendingAceOfSpades` / `PendingSkip` (union `PendingEffect`), `RoundOutcome` (`EMPTIED_HAND` / `SEVEN_OF_HEARTS` with `winnerId`, or `BLOCKED` with `winnerId: null`), `GameState = RoundInProgressState \| RoundOverState`, `GameAction` (5 types), `EngineError` (typed codes), `GameEvent` (20 structured events) and `PlayerSetup` |
+| `turns.ts` | `activePlayers`, `findPlayer`, `nextActivePlayerId` (clockwise, skips eliminated players: D-18) |
+| `piles.ts` | `drawableCount`, and `drawCards` with lazy recycling (R-24, D-17) and shortfall (D-16b) |
+| `rules.ts` | **The only validator.** `checkCardRule`, `checkAction` (documented precedence), `getLegalActions`, `getPlayableCards`, `isLegalAction`, `topCard`, `drawableCountOf` |
+| `stateValidation.ts` | `validateGameState`: card integrity, players and seats, piles, counter range and threshold, active suit, pending effect against the top card and target, and round-over consistency |
+| `engine.ts` | `createInitialRound(setup, seed)` (D-15, D-23 via `dealWithRedeal`), `applyAction(state, action)`, and internal transitions `playCard`, `drawCard`, `acceptTwoStack`, `acceptAceOfSpades`, `acceptSkip`, `pass` |
+| `random.ts` (modified) | Adds `mulberry32Step`, `seedToRngState` and `createStatefulRng`, so the RNG state is a plain number stored in `GameState.rngState`. `createSeededRng` output is unchanged (tested) |
+
+**Transition pipeline (`applyAction`).**
+1. `validateGameState(input)`. If invalid, return `INVALID_STATE`.
+2. `checkAction`. If illegal, return a typed error; the input is untouched.
+3. Run the pure transition, which builds new objects and never mutates.
+4. `validateGameState(output)`. A broken state is never returned.
+5. Return `ok(newState)`.
+
+**State invariants that the types enforce:**
+- At most one pending effect.
+- A finished round has `currentPlayerId: null` and `pending: null`.
+- A `BLOCKED` outcome has `winnerId: null`.
+
+**Invariants checked at runtime:**
+- A pending effect targets the current player and matches the top card (a 2 for a 2-stack, an Ace for the A♠ penalty, an 8 for a skip).
+- A 2-stack amount is even, between 2 and 8. The A♠ penalty is exactly 5.
+- `activeSuit` is set only while a Jack is on top.
+- `0 ≤ consecutiveNoProgressCount < activePlayers` while the round is in progress.
+- No active player has an empty hand mid-round.
+- An `EMPTIED_HAND` winner holds no cards.
+
+**Events** carry counts but never drawn card ids, so the log can't leak hidden hands to bots or UI.
+
 ## 4. Engine responsibility split
 
 | Responsibility | Module | Notes |

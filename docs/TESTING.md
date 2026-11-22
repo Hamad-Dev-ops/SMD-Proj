@@ -20,6 +20,23 @@ npm run lint             # expo lint
 npm run check            # all three
 ```
 
+**Phase 3 suites (`tests/engine/`).** Helpers live in `helpers.ts`:
+- `makeState` builds exact states and auto-places unmentioned cards, so all 52 stay accounted for.
+- `act` applies an action and asserts `validateGameState`.
+- `reject` asserts the error and that the state is unchanged.
+
+| Suite | Covers |
+|---|---|
+| `setup.test.ts` | 2–6 players, 7 cards each, human starts (also from a non-zero seat), neutral start over 500 seeds with a starting 8 creating no effect, determinism, setup validation, D-23 re-deal (scripted Rng producing a dead deck first), stateful-RNG equivalence |
+| `rules.test.ts` | Suit and rank matching, ownership, out of turn, unknown player or action, Jack and 7♥ wild, suit required, active suit disabling rank match, penalty restrictions for 2-stacks, A♠ and skips, D-09, D-20, wrong accept types |
+| `specials.test.ts` | 2 create and stack and accept; A♠ create, pass (stays 5) and accept (D-24); 8 skip, counter chains with wrap-around, 2-player replay, counter unchanged on skip accept, eliminated seats skipped; Jack suit persistence, clearing and Jack-on-Jack; 7♥ ends the round with the hand kept, rejected under every pending effect; actions rejected after the round ends |
+| `exhaustion.test.ts` | Normal draw, drawn card not playable this turn, recycling (top, suit and turn kept; deterministic; partway through a penalty), 2-stack and A♠ shortfall with logged counts, exhaustion doesn't end the round, forced play vs pass, countering while exhausted, zero-card accept (diagnostic, +1, no PASS event), blocked threshold for 2 and 3 active players, the eliminated-seat exclusion, and no early block |
+| `final-card.test.ts` | Ordinary card, Jack (with or without a suit), 8, countering 8, 2, 2 on a stack (+2 total), A♠, passing Ace, counter Ace with nothing pending, final penalty skipping eliminated players with a shortfall, 7♥ as the last card, D-09 |
+| `state-integrity.test.ts` | Deep-frozen input never mutated across 60 actions; rejected actions leave the state untouched; 13 corruption cases detected; invalid input rejected |
+| `simulation.test.ts` | 3,000 seeded rounds with 3 policies (uniform, hoarder, shedder). Each run checks legality, integrity, that only valid players get turns, a 5,000-step cap and illegal-action probes every 7 steps. It reports failing seeds, checks that the special paths were exercised and that BLOCKED/DIAGNOSTIC never occur, and checks seed reproducibility |
+
+Results: **225/225 tests pass** (15 suites). Engine line coverage is 97.5%.
+
 **Phase 2 suites (`tests/engine/`):**
 - `cards.test.ts`: deck composition, identities, immutability, classification, R-05 neutrality.
 - `random.test.ts`: PRNG reproducibility, range, a Fisher–Yates permutation check, non-mutation, the exact swap sequence, and a seeded 60,000-shuffle uniformity check.

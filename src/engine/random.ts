@@ -19,16 +19,47 @@ export type Rng = () => number;
  * because it only uses 32-bit integer arithmetic (Math.imul, >>>).
  */
 export function createSeededRng(seed: number): Rng {
+  return createStatefulRng(seedToRngState(seed)).next;
+}
+
+/** Convert a user seed into a 32-bit generator state (validates the seed). */
+export function seedToRngState(seed: number): number {
   if (!Number.isFinite(seed)) {
     throw new RangeError(`Seed must be a finite number, got ${seed}`);
   }
-  let state = Math.trunc(seed) >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  return Math.trunc(seed) >>> 0;
+}
+
+/**
+ * One mulberry32 step as a pure function: given a 32-bit state, return the
+ * next float in [0, 1) and the next state. Phase 3 stores this state in the
+ * (serialisable, immutable) GameState so reshuffles stay reproducible.
+ */
+export function mulberry32Step(state: number): { value: number; state: number } {
+  const next = (state + 0x6d2b79f5) >>> 0;
+  let t = next;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return { value: ((t ^ (t >>> 14)) >>> 0) / 4294967296, state: next };
+}
+
+export interface StatefulRng {
+  /** Draw the next float in [0, 1). */
+  readonly next: Rng;
+  /** Current 32-bit state; feeding it to createStatefulRng resumes the sequence. */
+  readonly state: () => number;
+}
+
+/** A local, resumable generator. Same sequence as createSeededRng for the same start. */
+export function createStatefulRng(initialState: number): StatefulRng {
+  let state = initialState >>> 0;
+  return {
+    next: () => {
+      const step = mulberry32Step(state);
+      state = step.state;
+      return step.value;
+    },
+    state: () => state,
   };
 }
 
