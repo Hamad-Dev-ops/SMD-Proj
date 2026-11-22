@@ -2,7 +2,7 @@
 
 **Date:** 23 November 2026.
 **Prerequisite check:** Phase 5 was verified present before any UI work started: the bot engine, the runner, deterministic Watch/Skip, and the 1,000-match simulation.
-**Commits:** 6A `cd712d7` · 6B `669c071` · 7A `5054dbc` · 7B (this report's commit).
+**Commits:** 6A `cd712d7` · 6B `669c071` · 7A `5054dbc` · 7B `8cb80d7`.
 
 ## 1. Features
 
