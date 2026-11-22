@@ -6,7 +6,12 @@ A university SMD course project: an offline single-player **502** card game for 
 
 **Phases 1 (Expo foundation) and 2 (card domain) are complete. See `docs/PHASE_1_REPORT.md` and `docs/PHASE_2_REPORT.md`.**
 Each phase needs explicit student approval before any work starts. Never start the next phase on your own.
-**The D-xx rule decisions in `docs/GAME_RULES.md` §4 are still unapproved.** Don't implement any mechanic that depends on one until it's approved.
+**Phase 3 has NOT started.** Decision status is listed in `docs/GAME_RULES.md` §4.3:
+- **Approved:** D-01, D-03, D-04, D-05–D-08, D-15, D-18, D-23.
+- **Pending (revised proposal in §4.2):** D-16a–D-16d, D-17.
+- **Others:** proposed.
+
+Implement only approved decisions. Don't implement any mechanic that depends on a pending or proposed decision.
 
 ## Phase workflow
 

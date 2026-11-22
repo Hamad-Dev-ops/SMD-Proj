@@ -52,9 +52,11 @@ All six official pages loaded with real content: `/`, `/rules`, `/faq`, `/strate
 **Contradictions found in the official text**
 1. The 7♥ "at any time" conflicts with the statement that the 7♥ "cannot cancel a pending penalty" → **D-01**.
 2. "The last round's winner always starts" isn't always true, because a 7♥ winner may not have the fewest points → **D-14**.
-3. Round-winner protection vs "lowest total wins if nobody remains": since every round has a winner, the two can conflict → **D-13**.
+3. Round-winner protection vs "lowest total wins if nobody remains": every officially defined round ending has a winner, so the two can conflict → **D-13**.
 
-**Not documented (decisions needed):** D-03 to D-08, D-12, D-15 to D-22. See [GAME_RULES.md](GAME_RULES.md) §4.
+**Not documented (decisions needed):** D-03 to D-09, D-12, D-15 to D-22. With the three contradictions above (D-01, D-13, D-14), the full set is D-01, D-03–D-09 and D-12–D-22. See [GAME_RULES.md](GAME_RULES.md) §4.
+
+> **Correction (Phase 3 review, 22 Nov 2026):** this list originally left out D-09. The authoritative register, with approval status, is now [GAME_RULES.md §4.3](GAME_RULES.md). D-16 has since been split into D-16a–D-16d, and D-23 was added in Phase 2.
 
 ## 3. Technical recommendations
 
@@ -80,9 +82,16 @@ The details are in [ARCHITECTURE.md](ARCHITECTURE.md).
 | Firebase Auth persistence in React Native | Users lose their anonymous identity | Use `initializeAuth` with `getReactNativePersistence(AsyncStorage)`. It's a bonus and can fail without consequence |
 | Path with a space | Script or tool failures | Quote paths. If tools break, move the project to a path without spaces |
 | Layout for a 6-player table and large hands on small screens | UX issues | Compact seat chips, a horizontally scrollable or fanned hand, and early testing at 360 dp |
-| Bot loops or stalls | Game hangs | Bots use only legal actions. The fallback is the first legal action. Simulation tests have step caps. D-16 covers deadlock |
+| Bot loops or stalls | Game hangs | Bots use only legal actions. The fallback is the first legal action. Simulation tests have step caps. D-16d (pending) covers deadlock |
 
 ## 5. Outstanding questions (student/supervisor approval required)
+
+> **Status update (Phase 3 review):**
+> - **Approved:** D-01, D-03, D-04, D-05–D-08, D-15, D-18 and D-23.
+> - **D-16/D-17:** a revised proposal is pending ([GAME_RULES.md §4.2](GAME_RULES.md)). It replaces question 6 below.
+> - The remaining questions about D-12–D-14, D-21 and D-22 are still open.
+>
+> This list never covered every decision: D-05–D-09, D-17, D-19 and D-20 had no question here. The complete list is in GAME_RULES.md §4.3.
 
 1. Approve or amend **D-01**: the 7♥ can't be played while a penalty or skip is pending.
 2. Approve **D-03**: the Jack's suit persists until a card is played over it.

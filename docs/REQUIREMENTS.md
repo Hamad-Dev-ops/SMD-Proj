@@ -1,7 +1,7 @@
 # 502 Card Battle — Requirements
 
 > Phase 0 draft. Rule references (R-xx, D-xx) point to [GAME_RULES.md](GAME_RULES.md).
-> **D-xx items are proposed decisions that are not yet approved.**
+> **D-xx items are project decisions, not official rules.** Their approval status is in [GAME_RULES.md §4.3](GAME_RULES.md). Approved so far: D-01, D-03–D-08, D-15, D-18, D-23. D-16a–d and D-17 are pending.
 
 ## 1. Scope
 
@@ -31,7 +31,7 @@ The app is an **offline, single-player** Android game (Expo / React Native / Typ
 | FR-18 | **Rules screen** | An in-app, original-wording summary of the standard rules and card values, linking to the official site as the source. |
 | FR-19 | **Settings** | Player name. Bot speed (slow/normal/fast). Animations on/off (and reduce-motion). Sound/haptics on/off (if implemented). Optional cloud-sync toggle (bonus). Settings persist. |
 | FR-20 | **Human elimination** | If the human is eliminated, offer Watch or Skip to result (D-21). |
-| FR-21 | **Draw-pile handling** | Reshuffle per R-24 / D-17. Exhaustion of both piles is handled per D-16 without crashing. |
+| FR-21 | **Draw-pile handling** | Reshuffle per R-24 / D-17. Shortfall, nothing to draw, and a blocked round are handled per D-16a–D-16d without crashing, stalling or losing cards (GAME_RULES.md §4.2, *pending approval*). |
 | FR-22 *(bonus)* | **Cloud game history** | Finished games sync to Firestore under the user's anonymous account. Cloud history can be viewed. Gameplay never depends on it. |
 
 ## 3. Non-functional requirements
