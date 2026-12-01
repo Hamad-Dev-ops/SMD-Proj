@@ -23,7 +23,7 @@ Build a complete, correct and maintainable mobile game:
 | Bots | A rule-based strategy; a headless runner; Watch and Skip to Result (proven identical) |
 | App | Home, New Game, Game Table, Round Results, Match Results, Match History and details, How to Play |
 | Persistence | Autosave and Resume, match history (AsyncStorage), robust to damaged data |
-| Quality | 418 automated tests in 33 suites, including a 1,000-match simulation and an end-to-end run through the real app. Strict TypeScript; lint; `expo-doctor` 20/20 |
+| Quality | 419 automated tests in 33 suites, including a 1,000-match simulation and an end-to-end run through the real app. Strict TypeScript; lint; `expo-doctor` 20/20 |
 
 ## Development process
 
@@ -49,7 +49,6 @@ Each phase has a report in `docs/PHASE_*_REPORT.md`.
 
 - **The app has not yet been run on an Android device or emulator.** Only automated tests and an Android bundle compile were possible here.
 - No settings screen; minimal animation; one bot difficulty; local storage only.
-- Two unused template packages (`react-native-reanimated`, `react-native-worklets`) are pending removal approval.
 
 ## Where to look
 

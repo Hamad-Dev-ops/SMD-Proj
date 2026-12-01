@@ -12,7 +12,7 @@
 | expo-constants, expo-linking | ~58.0.16 / ~58.0.17 | Required by expo-router |
 | expo-splash-screen, expo-status-bar, expo-system-ui | ~58.0.x | Splash, status bar, root background |
 | react-native-screens, react-native-safe-area-context | ~4.30.1 / ~5.11.1 | Native stack, safe areas |
-| react-native-reanimated + react-native-worklets | 4.7.1 / 0.13.0 | Animations (used from Phase 7) |
+| ~~react-native-reanimated + react-native-worklets~~ | — | **Removed** in the final audit (never used; animations not implemented) |
 | **dev:** typescript, @types/react | ~6.0.3 / ~19.3.0 | |
 | **dev:** jest, jest-expo, @types/jest | ~30.5.2 / ~58.0.15 / 30.0.0 | Tests |
 | **dev:** @testing-library/react-native | ^14.1.0 | Component and navigation tests (async API) |
@@ -28,7 +28,7 @@
 | **typescript** | Static typing | Required by the brief. Catches rule and engine bugs | Built into Expo templates | No | **Necessary** |
 | **expo-router** | File-based navigation on top of React Navigation | 8–9 screens. Typed routes. It's the Expo default | First-party | No (template sets it up) | **Necessary** (alternative: plain React Navigation) |
 | **react-native-safe-area-context**, **react-native-screens** | Safe areas and native screen containers | Required by expo-router | Included in Expo Go | No | **Necessary** (transitive) |
-| **react-native-reanimated** | UI-thread animations | Smooth deal/play/draw animations (FR, NFR-05) | Included in Expo Go. Recent major versions require the New Architecture and `react-native-worklets`. The template handles this | Babel/worklets plugin, configured by the template | **Necessary for polish**, though core gameplay doesn't need it |
+| **react-native-reanimated** | UI-thread animations | Smooth deal/play/draw animations (FR, NFR-05) | Included in Expo Go. Recent major versions require the New Architecture and `react-native-worklets`. The template handles this | Babel/worklets plugin, configured by the template | **Necessary for polish**, though core gameplay doesn't need it  *(Removed in the final audit: animations were not implemented.)* |
 | **react-native-gesture-handler** | Native gestures | Only for drag-to-play. Tap-to-play doesn't need it | Included in Expo Go | Root `GestureHandlerRootView` | **Optional / deferred** |
 | **@react-native-async-storage/async-storage** | Key-value persistence | Settings and local game history (FR-17, FR-19). Also Firebase Auth persistence | Included in Expo Go | No | **Necessary** |
 | **expo-haptics** | Vibration feedback | Nicer feel for play and errors | First-party | No | Optional |

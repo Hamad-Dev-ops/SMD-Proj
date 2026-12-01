@@ -34,7 +34,8 @@ Implement only R-xx rules and approved D-xx decisions. Don't implement any mecha
 | 4 | Round scoring, cumulative totals, 502 elimination with protection, D-14 starter, placements (D-25), D-21 pending state, match simulations | ✅ |
 | 5 | Bot decision engine (`src/bots/strategy.ts`), headless runner (`runner.ts`), D-21 Watch/Skip execution (`watch.ts`), 1,000-match simulation | ✅ |
 | 6 + 7 | Playable app: setup, table, bot turns, results, Watch/Skip, replay, local history and resume (AsyncStorage) | ✅ |
-| later | (none scheduled) · game state context + main game UI · results/replay · persistence, Rules and Settings · animations/accessibility · Firebase bonus · hardening/APK | The student sets the order and scope per phase brief |
+| 8–10 | Stabilization, release audit, submission package; final audit (Dec 2026): SDK patch alignment, critical advisory fixed, unused Reanimated removed | ✅ |
+| later | Not scheduled. Open items: Android device testing, screenshots, gameplay recording | The student sets the order and scope per phase brief |
 
 At the end of each phase: summarise the changes, list the files, report test results honestly, then **stop and wait for approval**.
 

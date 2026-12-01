@@ -97,8 +97,8 @@ Screenshots must be taken from the real app running on Android. They have **not 
 **Requirements:** Node.js 22.13+ or 24.3+ (developed on 24.11), npm, and Git. To run on a device you need either an Android phone with **Expo Go** (SDK 58) or an Android emulator.
 
 ```bash
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/Hamad-Dev-ops/SMD-Proj.git
+cd SMD-Proj
 npm install
 ```
 
@@ -114,7 +114,7 @@ If the phone can't reach the PC (for example on a restricted network), use `npx 
 ## 9. Testing
 
 ```bash
-npm test               # all 418 tests (33 suites), about 70 s
+npm test               # all 419 tests (33 suites), about 70 s
 npm run typecheck      # TypeScript, strict
 npm run lint           # ESLint + Prettier
 npm run check          # all three
@@ -162,17 +162,16 @@ Everything is stored on the device with AsyncStorage. Nothing leaves the phone.
 
 ## 12. Known limitations
 
-- **No Android runtime testing yet.** The app has been verified by 418 automated tests and a compiled Android bundle, but it **has not yet been run on an Android device or emulator**. The test plan is in [`docs/ANDROID_TEST_PLAN.md`](docs/ANDROID_TEST_PLAN.md).
+- **No Android runtime testing yet.** The app has been verified by 419 automated tests and a compiled Android bundle, but it **has not yet been run on an Android device or emulator**. The test plan is in [`docs/ANDROID_TEST_PLAN.md`](docs/ANDROID_TEST_PLAN.md).
 - **No settings screen.** Bot speed, sound and animation options aren't implemented. The early placeholder was removed rather than shipping controls that did nothing.
 - **Minimal animation.** Apart from press feedback, there are no card animations.
 - **One bot strategy**, with no difficulty levels.
 - **Local-only, single-player.** There's no cloud sync, online multiplayer or accounts (all out of scope).
-- **Two unused packages.** `react-native-reanimated` and `react-native-worklets` are installed from the template but not used. Removing them is pending approval.
 
 ## 13. Future improvements
 
 - Run and record the full Android test plan on a phone and a small-screen emulator.
-- Card movement animations using Reanimated, or remove the package.
+- Card movement animations (for example with `react-native-reanimated`, which would need to be installed).
 - A settings screen: bot speed, sound and haptics, reduced motion.
 - Bot difficulty levels.
 - Optional cloud backup of match history (this was the original Firebase bonus idea, and it is not implemented).

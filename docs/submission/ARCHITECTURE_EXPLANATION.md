@@ -174,5 +174,5 @@ Dependencies point **one way only**: screens use state, state uses bots and the 
 - **Integration tests** (`tests/state`, `tests/services`) run the reducer and persistence against the real engine.
 - **UI tests** (`tests/screens`, `tests/components`) render screens with real engine state.
 - **An end-to-end test** (`tests/e2e/full-match.test.tsx`) plays a whole match through the real router.
-- **Totals:** **418 tests in 33 suites**; engine line coverage is about 97% (measured in Phase 4).
+- **Totals:** **419 tests in 33 suites**; engine line coverage is about 97% (measured in Phase 4).
 - **Not yet done:** Android device testing (see `docs/ANDROID_TEST_PLAN.md`).

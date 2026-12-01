@@ -65,7 +65,7 @@
 
 **8. Why separate the engine from the UI?**
 - **A:**
-  - The rules can be tested quickly without rendering anything (418 tests, 1,000-match simulations).
+  - The rules can be tested quickly without rendering anything (419 tests, 1,000-match simulations).
   - The same rules serve the human UI and the bots.
   - Changing the UI can't break the rules.
   - It's deterministic and reproducible.
@@ -239,7 +239,7 @@
 - **A:** The percentage of code lines or branches run by the tests. The engine had about 97% line coverage when measured in Phase 4. High coverage shows code was exercised, not that it's correct, which is why oracles and assertions matter too.
 
 **43. How was Android runtime testing done?**
-- **A (honest):** **It hasn't been done yet.** No Android device or emulator was available. Verification so far: 418 automated tests (including an end-to-end run through the real app's screens and navigation in Jest) and a successfully compiled Android bundle (`npx expo export --platform android`). A manual Android test plan is ready in `docs/ANDROID_TEST_PLAN.md`.
+- **A (honest):** **It hasn't been done yet.** No Android device or emulator was available. Verification so far: 419 automated tests (including an end-to-end run through the real app's screens and navigation in Jest) and a successfully compiled Android bundle (`npx expo export --platform android`). A manual Android test plan is ready in `docs/ANDROID_TEST_PLAN.md`.
 
 **44. What limitations remain?**
 - **A:**
@@ -247,8 +247,7 @@
   - no settings screen;
   - minimal animations;
   - one bot difficulty;
-  - local-only storage;
-  - two unused template packages pending removal.
+  - local-only storage.
 
 ---
 

@@ -31,7 +31,7 @@ An offline Android card game (React Native + Expo + TypeScript): one human again
 | `src/state/` | gameStore (pure reducer), GameContext (side effects) |
 | `src/services/` | storage, historyStore, activeGameStore |
 | `src/components/` | cards, game, ui |
-| `tests/` | 33 suites, 418 tests |
+| `tests/` | 33 suites, 419 tests |
 
 ## The five most important functions
 
@@ -79,7 +79,7 @@ Screens dispatch commands to a **pure reducer**. The reducer calls the **engine*
 
 ## Test evidence (measured)
 
-- **418/418 tests** in 33 suites; type check and lint clean; `expo-doctor` 20/20; Android bundle compiles.
+- **419/419 tests** in 33 suites; type check and lint clean; `expo-doctor` 20/20; Android bundle compiles.
 - **1,000 bot matches:** 0 failures, 0 incomplete, 284,407 turns, 12,059 rounds, all checked by independent oracles.
 - **Watch vs Skip:** identical results on 25 seeds.
 - **End-to-end:** a whole match through the real app, then history, then a simulated restart.
@@ -90,7 +90,6 @@ Screens dispatch commands to a **pure reducer**. The reducer calls the **engine*
 - **Not yet run on an Android device or emulator.**
 - No settings screen; minimal animation; one bot difficulty.
 - Local storage only.
-- Two unused template packages pending removal.
 
 ## What to demonstrate
 

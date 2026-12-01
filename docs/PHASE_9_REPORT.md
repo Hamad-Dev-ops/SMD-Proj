@@ -150,3 +150,14 @@ The Android runtime column applies to every row: **no row has been checked on an
 1. **Remove the unused `react-native-reanimated` and `react-native-worklets` packages**: `npm uninstall`, then re-run `expo-doctor` and the bundle export. Low risk, since nothing imports them and reanimated is an optional peer.
 2. **Android device or emulator setup**: connect a phone with Expo Go, or approve downloading an emulator system image (about 1.5 GB).
 3. **GitHub**: create the repository yourself, or give me its URL so I can add the remote and push. I won't create one myself.
+
+## Addendum (1 December 2026, final project audit)
+
+- **GitHub:** `origin` = https://github.com/Hamad-Dev-ops/SMD-Proj, with `main` pushed (approval item 3 resolved).
+- **Unused packages removed** (approval item 1): `react-native-reanimated` and `react-native-worklets` (`05831ef`).
+- **New since Phase 9:**
+  - Expo published SDK 58 patches, so `expo-doctor` reported 19/20. It's back to 20/20 after `npx expo install --fix`.
+  - `npm audit` reported a **critical** `cross-spawn` advisory (Windows command injection, in build tooling). It's fixed with `npm audit fix`. The 20 remaining moderate advisories are dev-only, and their `--force` fix would downgrade Expo, so it wasn't applied.
+- **Bug fixed** (`8fe5251`): a failed history save was shown on the next match's results screen.
+- **Totals:** 419 tests, all passing. Android runtime testing is still outstanding (approval item 2).
+
