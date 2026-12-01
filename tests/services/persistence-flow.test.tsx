@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { act, render, screen, waitFor } from '@testing-library/react-native';
 
 import {
   ACTIVE_GAME_KEY,
@@ -128,5 +128,23 @@ describe('finished matches are saved to history exactly once', () => {
     await waitFor(() => expect(ctx!.historyError).toMatch(/could not be saved/));
     expect(ctx!.state.game!.session.match.status).toBe('MATCH_COMPLETE');
     expect(screen).toBeTruthy();
+  });
+
+  it('a history-save failure is not shown for the next match (audit fix)', async () => {
+    const s = finishedState();
+    (AsyncStorage.setItem as jest.Mock).mockImplementationOnce(() =>
+      Promise.reject(new Error('full')),
+    );
+    await render(
+      <GameProvider initialState={s}>
+        <Spy />
+      </GameProvider>,
+    );
+    await waitFor(() => expect(ctx!.historyError).toMatch(/could not be saved/));
+    await act(async () => {
+      ctx!.startMatch({ humanName: 'Sam', opponentNames: ['Ava'] }); // Play Again
+    });
+    expect(ctx!.state.game!.id).not.toBe(s.game!.id);
+    expect(ctx!.historyError).toBeNull();
   });
 });

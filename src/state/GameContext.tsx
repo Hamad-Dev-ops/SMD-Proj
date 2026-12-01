@@ -66,7 +66,10 @@ export function GameProvider({
 }: GameProviderProps) {
   const [state, dispatch] = useReducer(gameReducer, initialState);
   const [hydrated, setHydrated] = useState(!persist);
-  const [historyError, setHistoryError] = useState<string | null>(null);
+  // Keyed by match id, so a failed save of one match never shows on another match's results.
+  const [historyFailure, setHistoryFailure] = useState<{ gameId: string; message: string } | null>(
+    null,
+  );
   const savedIds = useRef(new Set<string>());
 
   // ---- restore a saved in-progress match once
@@ -99,8 +102,11 @@ export function GameProvider({
       savedIds.current.add(game.id);
       const record = buildHistoryRecord(game, new Date().toISOString());
       if (!record) return;
+      const gameId = game.id;
       void saveMatchRecord(record).then((r) => {
-        setHistoryError(r.ok ? null : 'This result could not be saved to history.');
+        setHistoryFailure(
+          r.ok ? null : { gameId, message: 'This result could not be saved to history.' },
+        );
         if (r.ok) void clearActiveGame();
       });
       return;
@@ -112,6 +118,9 @@ export function GameProvider({
   const startMatch = useCallback((config: MatchConfig) => {
     dispatch({ type: 'START', config, seed: freshSeed(), now: new Date().toISOString() });
   }, []);
+
+  const historyError =
+    historyFailure && historyFailure.gameId === game?.id ? historyFailure.message : null;
 
   const value = useMemo(
     () => ({ state, dispatch, startMatch, hydrated, historyError, botDelayMs }),
